@@ -24,10 +24,17 @@
   .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
         padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
   .chip.gold{background:var(--gold);border-color:var(--gold);color:#201700}
-  .search{margin-top:10px;position:relative}
+  .toolbar{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .search{position:relative;flex:1}
   .search input{width:100%;padding:10px 12px 10px 36px;border:none;border-radius:10px;
                 font-size:14px;outline:none;background:#fff;color:var(--ink)}
   .search svg{position:absolute;left:11px;top:11px;opacity:.5}
+  .pdfbtn{background:var(--gold);color:#201700;border:none;border-radius:10px;padding:0 13px;height:40px;
+          font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+  /* Banner pengumuman kenaikan */
+  .announce{display:none;margin:12px 0 2px;padding:11px 13px;border-radius:12px;
+            background:#fff6e5;border:1px solid #f0d49a;color:#8a5a12;font-size:13px;line-height:1.5}
+  .announce b{color:#a24b00}
   .note{font-size:11px;color:var(--muted);text-align:center;margin:12px 0 4px}
   .cat{margin-top:18px}
   .cat h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--teal-d);
@@ -45,13 +52,62 @@
   .skel{height:52px;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;
         animation:sh 1.2s infinite;border-radius:12px;margin-top:8px}
   @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  /* Cover & header khusus cetak */
+  .print-cover,.print-head{display:none}
   @media (prefers-color-scheme:dark){
     :root{--ink:#e8eeec;--muted:#93a39f;--line:#223029;--bg:#0d1512;--card:#141e1a}
     .search input{background:#1b2723;color:#e8eeec}
+    .announce{background:#2a2112;border-color:#5c4a1e;color:#e7c477}
+    .announce b{color:#f0b85a}
+  }
+  /* ============ CETAK / SIMPAN PDF ============ */
+  @media print{
+    @page{ size:A4; margin:15mm 13mm; }
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff;color:#13201e;font-size:11px}
+    .wrap{max-width:none;margin:0;padding:0}
+    header,.toolbar,.note,footer,.skel{display:none !important}
+    .print-cover{display:block;page-break-after:always}
+    .print-head{display:flex;justify-content:space-between;align-items:flex-end;
+                border-bottom:2px solid #0e7c6b;padding-bottom:7px;margin-bottom:8px}
+    .print-head h2{margin:0;color:#0e7c6b;font-size:16px;font-weight:800}
+    .print-head .ph-r{font-size:10px;color:#5a6b67;text-align:right}
+    .announce{display:block;background:#fff6e5 !important;border:1px solid #f0d49a;margin:0 0 10px}
+    .cat{margin-top:12px}
+    .cat h2{color:#0a5d50 !important}
+    .card{border:1px solid #e3e9e6;border-radius:6px}
+    .row{padding:5px 9px;border-top:1px solid #eef2f0;break-inside:avoid}
+    .row .pr{color:#0e7c6b !important}
+    /* cover letter */
+    .pc-lh{display:flex;align-items:center;gap:11px;border-bottom:3px solid #0e7c6b;padding-bottom:10px}
+    .pc-logo{width:46px;height:46px;border-radius:11px;background:#c6952f;color:#1a1200;display:flex;
+             align-items:center;justify-content:center;font-weight:800;font-size:20px}
+    .pc-lh h1{margin:0;font-size:22px;color:#0e7c6b;letter-spacing:1px;font-weight:800}
+    .pc-lh .s{font-size:10px;color:#5a6b67;margin-top:2px}
+    .pc-date{text-align:right;margin:18px 0 8px;color:#3a4844}
+    .pc-perihal{margin:14px 0;padding:9px 12px;background:#f0f6f4;border-left:4px solid #c6952f;font-size:11.5px}
+    .pc-body p{margin:10px 0;text-align:justify;font-size:11px}
+    .pc-sign{margin-top:28px} .pc-sign .sp{height:42px}
   }
 </style>
 </head>
 <body>
+
+<!-- ===== COVER LETTER (cetak saja) ===== -->
+<div class="print-cover">
+  <div class="pc-lh"><div class="pc-logo">FS</div>
+    <div><h1>FINDEST SPORT</h1><div class="s">Distributor Suplemen &amp; Nutrisi Olahraga — Bali</div></div></div>
+  <div class="pc-date" id="pc-date">Bali, —</div>
+  <div>Kepada Yth,<br><b>Bapak/Ibu Mitra Findest Sport</b><br>di Tempat</div>
+  <div class="pc-perihal"><b>Perihal:</b> <span id="pc-perihal">Daftar Harga Produk</span></div>
+  <div class="pc-body" id="pc-body">
+    <p>Dengan hormat,</p>
+    <p>Terima kasih atas kepercayaan dan kerja sama yang telah terjalin dengan baik selama ini. Bersama surat ini kami sampaikan daftar harga produk terbaru.</p>
+    <p>Demikian informasi ini kami sampaikan. Untuk pemesanan maupun informasi lebih lanjut, Bapak/Ibu dapat menghubungi tim kami secara langsung. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</p>
+  </div>
+  <div class="pc-sign">Hormat kami,<div class="sp"></div><b>Findest Sport</b><br><span style="color:#5a6b67">Manajemen</span></div>
+</div>
+
 <div class="wrap">
   <header>
     <div class="brand">
@@ -66,11 +122,19 @@
       <span class="chip" id="chMonth">—</span>
       <span class="chip" id="chCount">—</span>
     </div>
-    <div class="search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
-      <input id="q" type="search" placeholder="Cari produk / brand…" autocomplete="off">
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input id="q" type="search" placeholder="Cari produk / brand…" autocomplete="off">
+      </div>
+      <button class="pdfbtn" onclick="window.print()">📄 PDF</button>
     </div>
   </header>
+
+  <!-- header khusus cetak (halaman tabel) -->
+  <div class="print-head"><h2>DAFTAR HARGA</h2><div class="ph-r" id="ph-r">FINDEST SPORT</div></div>
+
+  <div class="announce" id="announce"></div>
 
   <div class="note">💡 Harga sewaktu-waktu dapat berubah mengikuti harga pabrik. Belum termasuk ongkir.</div>
 
@@ -78,9 +142,7 @@
     <div class="skel"></div><div class="skel"></div><div class="skel"></div>
   </div>
 
-  <footer id="foot">
-    Findest Sport • Pricelist resmi<br>
-  </footer>
+  <footer>Findest Sport • Pricelist resmi</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -109,16 +171,38 @@ async function load(){
   if(error){ document.getElementById('list').innerHTML = '<div class="empty">Gagal memuat harga. Coba refresh ya.</div>'; return; }
 
   const now = new Date();
-  document.getElementById('chChannel').textContent = (meta && meta.channel) || (channel==='bp'?'Beli Putus':'Konsinyasi');
+  const chLabel = (meta && meta.channel) || (channel==='bp'?'Beli Putus':'Konsinyasi');
+  document.getElementById('chChannel').textContent = chLabel;
   document.getElementById('chMonth').textContent = 'Berlaku ' + BULAN[now.getMonth()] + ' ' + now.getFullYear();
   document.getElementById('chCount').textContent = (rows ? rows.length : 0) + ' produk';
+
+  // Banner pengumuman + cover letter sesuai ada/tidaknya tanggal berlaku
+  const eff = meta && meta.effective_txt;
+  const ann = document.getElementById('announce');
+  const tgl = 'Bali, ' + now.getDate() + ' ' + BULAN[now.getMonth()] + ' ' + now.getFullYear();
+  document.getElementById('pc-date').textContent = tgl;
+  document.getElementById('ph-r').innerHTML = 'FINDEST SPORT<br>Segmen ' + esc(chLabel);
+  if(eff){
+    ann.style.display = 'block';
+    ann.innerHTML = '📢 <b>Pemberitahuan:</b> akan ada penyesuaian harga yang berlaku mulai <b>' + esc(eff) + '</b>. Berikut daftar harga terbaru.';
+    document.getElementById('pc-perihal').textContent = 'Pemberitahuan Penyesuaian Harga — berlaku ' + eff + ' (segmen ' + chLabel + ')';
+    document.getElementById('pc-body').innerHTML =
+      '<p>Dengan hormat,</p>'+
+      '<p>Terima kasih atas kepercayaan dan kerja sama yang telah terjalin dengan baik selama ini. Bersama surat ini kami informasikan akan ada <b>penyesuaian harga produk</b> yang <b>berlaku mulai '+esc(eff)+'</b>.</p>'+
+      '<p>Informasi ini kami sampaikan lebih awal agar Bapak/Ibu dapat mempersiapkan. Berikut kami lampirkan daftar harga terbaru untuk segmen <b>'+esc(chLabel)+'</b>.</p>'+
+      '<p>Demikian kami sampaikan. Untuk pemesanan sebelum perubahan maupun informasi lebih lanjut, silakan menghubungi tim kami. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</p>';
+  } else {
+    ann.style.display = 'none';
+    document.getElementById('pc-perihal').textContent = 'Daftar Harga Produk — Segmen ' + chLabel;
+  }
+
   ALL = rows || [];
   render('');
 }
 
 function render(filter){
   const f = (filter||'').trim().toLowerCase();
-  const rows = f ? ALL.filter(r => (r.nama+' '+(r.brand||'')+' '+(r.kategori||'')).toLowerCase().includes(f)) : ALL;
+  const rows = f ? ALL.filter(r => (r.nama+' '+(r.brand||'')).toLowerCase().includes(f)) : ALL;
   const list = document.getElementById('list');
   if(!rows.length){ list.innerHTML = '<div class="empty">Produk tidak ditemukan.</div>'; return; }
 
