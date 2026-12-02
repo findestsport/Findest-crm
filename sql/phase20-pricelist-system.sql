@@ -1,0 +1,24 @@
+-- Phase 20 — Sistem Pricelist (Konsi vs Beli Putus) + Broadcast via Fonnte
+-- ─────────────────────────────────────────────────────────────────────
+-- Diterapkan ke DB via Supabase migration:
+--   phase20a_get_pricelist_public      -> get_pricelist, get_pricelist_meta
+--   phase20b_broadcast_pricelist       -> broadcast_pricelist, check_broadcast_result
+--   phase20c_pl_settings_and_hpp       -> get_pl_settings, set_pl_settings, save_product_hpp
+--
+-- MODEL HARGA:
+--   base = products.hpp (modal). harga per channel = hpp x (1 + markup%), dibulatkan.
+--   Konsinyasi = +50%, Beli Putus = +13% (seragam, dari rata-rata markup_pct customer).
+--   Rate & pembulatan disimpan di config: pl_markup_konsi, pl_markup_bp, pl_round, pl_updated.
+--
+-- FRONTEND:
+--   pricelist.html?ch=konsi|bp  -> halaman publik (panggil get_pricelist + get_pricelist_meta).
+--   index.html tab "Pricelist"  -> staff update HPP (save_product_hpp), set markup (set_pl_settings),
+--                                  broadcast link per channel (broadcast_pricelist + check_broadcast_result).
+--
+-- KEAMANAN:
+--   get_pricelist* TIDAK mengembalikan HPP (modal) ke publik — hanya harga jual.
+--   config (berisi token Fonnte) tidak dibaca langsung dari frontend; semua lewat RPC SECURITY DEFINER.
+--   broadcast_* & set/save/get_pl_settings = GRANT ke authenticated saja (admin).
+--
+-- Sumber fungsi lengkap ada di riwayat migration Supabase (nama di atas).
+-- File ini dokumentasi ringkas; jangan dijalankan ulang tanpa cek versi terbaru di DB.

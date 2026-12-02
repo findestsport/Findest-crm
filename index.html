@@ -1540,6 +1540,7 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
     <button class="ptab active" onclick="gtab('g-out',this)">🏪 Outlets</button>
     <button class="ptab" onclick="gtab('g-catalog',this);loadCatalog()">📦 Catalog</button>
     <button class="ptab" onclick="gtab('g-margin',this);loadMargin()">💰 Margin</button>
+    <button class="ptab" onclick="gtab('g-pricelist',this);loadPricelistTab()">🏷️ Pricelist</button>
     <button class="ptab" onclick="gtab('g-batch',this);loadBatches()">🧪 Batch</button>
   </div>
   <div id="g-out">
@@ -1651,6 +1652,74 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
             <th>Harga Jual</th><th>Untung</th><th>Margin %</th>
           </tr></thead>
           <tbody id="tb-margin"><tr><td colspan="6"><div class="empty"><div class="spinner"></div></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICELIST TAB -->
+  <div id="g-pricelist" style="display:none">
+    <!-- Pengaturan markup -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h">
+        <div>
+          <div class="card-title">🏷️ Pricelist — Pengaturan Harga</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Tiap bulan: update <b>HPP</b> (modal) di tabel bawah → harga Konsi &amp; Beli Putus auto-itung dari markup ini.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;padding:4px 2px">
+        <div><label style="font-size:11px;color:var(--text-muted)">Markup Konsinyasi %</label><br><input id="pl-mk-konsi" type="number" class="search" style="width:120px" value="50"></div>
+        <div><label style="font-size:11px;color:var(--text-muted)">Markup Beli Putus %</label><br><input id="pl-mk-bp" type="number" class="search" style="width:120px" value="13"></div>
+        <div><label style="font-size:11px;color:var(--text-muted)">Pembulatan (Rp)</label><br><input id="pl-round" type="number" class="search" style="width:120px" value="500"></div>
+        <button class="btn btn-primary" onclick="savePlRates()">💾 Simpan markup</button>
+        <div id="pl-updated" style="font-size:11px;color:var(--text-muted);margin-left:auto"></div>
+      </div>
+      <div id="pl-nohpp-warn" style="display:none;font-size:12px;color:var(--gold);margin-top:8px"></div>
+    </div>
+
+    <!-- Broadcast -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px">
+      <div class="card">
+        <div class="card-title">🏪 Konsinyasi</div>
+        <div style="font-size:12px;color:var(--text-muted);margin:4px 0" id="pl-konsi-count">— customer</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn btn-ghost" onclick="openPlPage('konsi')">👁️ Lihat</button>
+          <button class="btn btn-ghost" onclick="copyPlLink('konsi')">🔗 Copy link</button>
+          <button class="btn btn-primary" onclick="broadcastPL('konsi')">📢 Broadcast</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🛒 Beli Putus</div>
+        <div style="font-size:12px;color:var(--text-muted);margin:4px 0" id="pl-bp-count">— customer</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn btn-ghost" onclick="openPlPage('bp')">👁️ Lihat</button>
+          <button class="btn btn-ghost" onclick="copyPlLink('bp')">🔗 Copy link</button>
+          <button class="btn btn-primary" onclick="broadcastPL('bp')">📢 Broadcast</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel harga -->
+    <div class="card">
+      <div class="card-h">
+        <div><div class="card-title">📋 Daftar Harga (produk aktif)</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Edit HPP → pindah kolom/Enter buat simpan. Harga 2 channel langsung keitung.</div></div>
+        <div style="font-size:12px;color:var(--text-muted)" id="pl-count"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <input class="search" id="pl-search" placeholder="🔍 Cari produk / brand..." oninput="renderPlTable()" style="flex:1;min-width:160px">
+        <select class="filt" id="pl-filter" onchange="renderPlTable()">
+          <option value="">Semua produk</option>
+          <option value="nohpp">⚠️ Tanpa HPP</option>
+        </select>
+      </div>
+      <div class="tbl-wrap">
+        <table id="tbl-pl"><thead><tr>
+          <th>Brand</th><th>Nama Produk</th><th>HPP (modal)</th>
+          <th>Konsi (+<span id="pl-h-konsi">50</span>%)</th>
+          <th>Beli Putus (+<span id="pl-h-bp">13</span>%)</th>
+        </tr></thead>
+        <tbody id="tb-pl"><tr><td colspan="5"><div class="empty"><div class="spinner"></div></div></td></tr></tbody>
         </table>
       </div>
     </div>
@@ -3557,7 +3626,7 @@ function ftab(id, btn) {
   const addPay=document.getElementById('btn-add-payment'); if(addPay) addPay.style.display=id==='f-pay'?'':'none';
 }
 function gtab(id, btn) {
-  ['g-out','g-del','g-catalog','g-batch','g-kpi','g-margin'].forEach(t => { const el=document.getElementById(t); if(el) el.style.display=t===id?'block':'none'; });
+  ['g-out','g-del','g-catalog','g-batch','g-kpi','g-margin','g-pricelist'].forEach(t => { const el=document.getElementById(t); if(el) el.style.display=t===id?'block':'none'; });
   document.querySelectorAll('#page-gudang .ptab').forEach(t=>t.classList.remove('active'));
   btn.classList.add('active');
   const addDel=document.getElementById('btn-add-del'); if(addDel) addDel.style.display=id==='g-del'?'':'none';
@@ -12484,6 +12553,108 @@ function renderCatalog(products) {
 let marginPresets = { default: 20, beli_putus: 13, konsinyasi: 20 };
 let marginProducts = [];
 let brandMarkups = {};
+
+// ===== PRICELIST TAB =====
+let plProducts = [];
+let plRates = { konsi:50, bp:13, round:500 };
+
+function plPageUrl(ch){
+  const path = window.location.pathname.replace(/[^/]*$/,'');
+  return window.location.origin + path + 'pricelist.html?ch=' + (ch==='bp'?'bp':'konsi');
+}
+function _plPrice(hpp, ch){
+  const mk = ch==='bp' ? plRates.bp : plRates.konsi;
+  const r = plRates.round || 500;
+  if(!hpp || hpp<=0) return 0;
+  return Math.round(hpp*(1+mk/100)/r)*r;
+}
+async function loadPricelistTab(){
+  try {
+    const { data: s } = await sb.rpc('get_pl_settings');
+    if(s){
+      plRates.konsi = parseFloat(s.konsi)||50;
+      plRates.bp = parseFloat(s.bp)||13;
+      plRates.round = parseFloat(s.round)||500;
+      document.getElementById('pl-mk-konsi').value = plRates.konsi;
+      document.getElementById('pl-mk-bp').value = plRates.bp;
+      document.getElementById('pl-round').value = plRates.round;
+      document.getElementById('pl-h-konsi').textContent = plRates.konsi;
+      document.getElementById('pl-h-bp').textContent = plRates.bp;
+      document.getElementById('pl-konsi-count').textContent = (s.n_konsi||0) + ' customer punya WA';
+      document.getElementById('pl-bp-count').textContent = (s.n_bp||0) + ' customer punya WA';
+      document.getElementById('pl-updated').textContent = 'Terakhir update harga: ' + (s.updated||'-');
+      const warn = document.getElementById('pl-nohpp-warn');
+      if(s.n_no_hpp>0){ warn.style.display='block'; warn.innerHTML = '⚠️ <b>'+s.n_no_hpp+' produk aktif belum ada HPP</b> — ga muncul di pricelist. Isi HPP-nya (filter "Tanpa HPP").'; }
+      else warn.style.display='none';
+    }
+  } catch(e){ console.warn('pl settings', e); }
+  const { data, error } = await sb.from('products').select('id,nama,brand,kategori,hpp,status').eq('status','Aktif').order('brand').order('nama');
+  if(error){ showToast(error.message,'error'); return; }
+  plProducts = data || [];
+  renderPlTable();
+}
+function renderPlTable(){
+  const q = (document.getElementById('pl-search').value||'').toLowerCase().trim();
+  const filt = document.getElementById('pl-filter').value;
+  let rows = plProducts;
+  if(filt==='nohpp') rows = rows.filter(p => !p.hpp || p.hpp<=0);
+  if(q) rows = rows.filter(p => (p.nama+' '+(p.brand||'')).toLowerCase().includes(q));
+  document.getElementById('pl-count').textContent = rows.length + ' produk';
+  const tb = document.getElementById('tb-pl');
+  if(!rows.length){ tb.innerHTML = '<tr><td colspan="5"><div class="empty"><div class="empty-txt">Ga ada produk</div></div></td></tr>'; return; }
+  tb.innerHTML = rows.map(p => {
+    const noHpp = !p.hpp || p.hpp<=0;
+    return '<tr'+(noHpp?' style="background:rgba(201,154,46,.10)"':'')+'>'+
+      '<td>'+ (p.brand||'-') +'</td>'+
+      '<td class="fw6">'+ (p.nama||'') +'</td>'+
+      '<td><input type="number" value="'+(p.hpp||'')+'" onchange="savePlHpp('+p.id+',this)" style="width:110px;padding:5px 7px;border:1px solid var(--hairline);border-radius:6px;background:var(--surface-1);color:var(--text)" placeholder="0"></td>'+
+      '<td class="fw6" id="pl-k-'+p.id+'" style="color:var(--teal-light)">'+ (noHpp?'—':fmt(_plPrice(p.hpp,'konsi'))) +'</td>'+
+      '<td id="pl-b-'+p.id+'">'+ (noHpp?'—':fmt(_plPrice(p.hpp,'bp'))) +'</td>'+
+    '</tr>';
+  }).join('');
+}
+async function savePlHpp(id, inp){
+  const val = parseInt(inp.value)||0;
+  const { data, error } = await sb.rpc('save_product_hpp', { p_id:id, p_hpp:val });
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan HPP'),'error'); return; }
+  const p = plProducts.find(x=>x.id===id); if(p) p.hpp = val;
+  const noHpp = val<=0;
+  const k=document.getElementById('pl-k-'+id), b=document.getElementById('pl-b-'+id);
+  if(k) k.textContent = noHpp?'—':fmt(_plPrice(val,'konsi'));
+  if(b) b.textContent = noHpp?'—':fmt(_plPrice(val,'bp'));
+  showToast('✅ HPP tersimpan');
+}
+async function savePlRates(){
+  const konsi = parseFloat(document.getElementById('pl-mk-konsi').value);
+  const bp = parseFloat(document.getElementById('pl-mk-bp').value);
+  const round = parseInt(document.getElementById('pl-round').value)||500;
+  const { data, error } = await sb.rpc('set_pl_settings', { p_konsi:konsi, p_bp:bp, p_round:round });
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan markup'),'error'); return; }
+  plRates = { konsi, bp, round };
+  document.getElementById('pl-h-konsi').textContent = konsi;
+  document.getElementById('pl-h-bp').textContent = bp;
+  showToast('✅ Markup tersimpan — harga ke-update');
+  renderPlTable();
+}
+function openPlPage(ch){ window.open(plPageUrl(ch),'_blank'); }
+function copyPlLink(ch){
+  const url = plPageUrl(ch);
+  (navigator.clipboard?.writeText(url) || Promise.reject()).then(()=>showToast('🔗 Link '+(ch==='bp'?'Beli Putus':'Konsi')+' tercopy')).catch(()=>prompt('Copy link:',url));
+}
+async function broadcastPL(ch){
+  const label = ch==='bp'?'Beli Putus':'Konsinyasi';
+  if(!confirm('Broadcast link pricelist '+label+' ke SEMUA customer '+label+' via WhatsApp?\n\nTiap customer dapet 1 pesan (makan kuota Fonnte).')) return;
+  showToast('📡 Mengirim broadcast '+label+'...','info');
+  const link = plPageUrl(ch);
+  const { data, error } = await sb.rpc('broadcast_pricelist', { p_channel:ch, p_link:link });
+  if(error){ showToast('❌ '+error.message,'error'); return; }
+  if(!data || !data.ok){ showToast('❌ '+(data?.error||'Gagal broadcast'),'error'); return; }
+  showToast('⏳ Nunggu konfirmasi WhatsApp... ('+data.total+' customer)','info');
+  const { data: chk, error: cErr } = await sb.rpc('check_broadcast_result', { p_req_id:data.req_id });
+  if(cErr){ showToast('⚠️ Udah masuk antrian, status belum kebaca','info'); return; }
+  if(!chk || !chk.ok){ showToast('❌ '+(chk?.error||'Broadcast gagal'),'error'); return; }
+  showToast('✅ Broadcast '+label+' terkirim ke '+(chk.sent_count||data.total)+' customer! 🎉');
+}
 
 async function loadMargin() {
   // Presets dari config (kalo ada)
