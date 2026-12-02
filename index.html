@@ -7454,15 +7454,24 @@ async function sendManualReminder(id) {
                      'Customer: ' + inv.customer_nama + '\n' +
                      'Total: Rp ' + fmt(inv.total);
   if(!confirm(confirmMsg)) return;
-  showToast('📡 Sending reminder...', 'info');
+  showToast('📡 Mengirim reminder...', 'info');
   try {
+    // Fase 1: kirim ke antrian Fonnte, dapet req_id
     const { data, error } = await sb.rpc('send_reminder_for_invoice', { p_invoice_id: id });
     if(error) { showToast('❌ ' + error.message, 'error'); return; }
     if(!data || !data.ok) {
       showToast('❌ ' + (data?.error || 'Gagal kirim reminder'), 'error');
       return;
     }
-    showToast('✅ Reminder T' + data.tier + ' terkirim ke ' + data.customer + ' via WA (' + data.wa_target + ')');
+    // Fase 2: konfirmasi status ASLI dari WhatsApp (bukan cuma "masuk antrian")
+    showToast('⏳ Nunggu konfirmasi dari WhatsApp...', 'info');
+    const { data: chk, error: cErr } = await sb.rpc('check_reminder_result', { p_invoice_id: id, p_req_id: data.req_id });
+    if(cErr) { showToast('⚠️ Udah masuk antrian, tapi status belum kebaca: ' + cErr.message, 'info'); return; }
+    if(!chk || !chk.ok) {
+      showToast('❌ ' + (chk?.error || 'Gagal kirim WA'), 'error');
+      return;
+    }
+    showToast('✅ Reminder T' + chk.tier + ' BENERAN terkirim ke ' + chk.customer + ' via WA');
     await loadInvoices();
   } catch(e) {
     showToast('❌ ' + e.message, 'error');
