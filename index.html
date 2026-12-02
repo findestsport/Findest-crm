@@ -1696,6 +1696,14 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
       </div>
     </div>
 
+    <!-- Test ke nomor pribadi dulu -->
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:9px 11px;background:var(--surface-1);border-radius:10px;border:1px solid var(--hairline)">
+      <span style="font-size:12px;color:var(--text-muted)">🧪 Test dulu ke nomor pribadi:</span>
+      <input id="pl-test-num" class="search" placeholder="08xxxxxxxx" style="width:150px">
+      <button class="btn btn-ghost" onclick="testBroadcastPL('konsi')">Test Konsi</button>
+      <button class="btn btn-ghost" onclick="testBroadcastPL('bp')">Test Beli Putus</button>
+    </div>
+
     <!-- Broadcast -->
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px">
       <div class="card">
@@ -12707,6 +12715,19 @@ async function clearEffective(){
   document.getElementById('pl-eff').value = '';
   _renderEffInfo(null);
   showToast('✅ Mode pengumuman dimatiin — broadcast balik biasa');
+}
+async function testBroadcastPL(ch){
+  const num = (document.getElementById('pl-test-num').value||'').trim();
+  if(!num){ showToast('Isi nomor test dulu','error'); return; }
+  const label = ch==='bp'?'Beli Putus':'Konsi';
+  showToast('📡 Kirim test '+label+' ke '+num+'...','info');
+  const link = plPageUrl(ch);
+  const { data, error } = await sb.rpc('test_broadcast_pricelist', { p_channel:ch, p_link:link, p_number:num });
+  if(error){ showToast('❌ '+error.message,'error'); return; }
+  if(!data || !data.ok){ showToast('❌ '+(data?.error||'Gagal kirim test'),'error'); return; }
+  const { data: chk } = await sb.rpc('check_broadcast_result', { p_req_id:data.req_id });
+  if(chk && chk.ok){ showToast('✅ Test '+label+' terkirim ke '+num+'! Cek WA lu 📱'); }
+  else { showToast('⚠️ '+(chk?.error||'Masuk antrian, cek WA lu')); }
 }
 function openPlPage(ch){ window.open(plPageUrl(ch),'_blank'); }
 function copyPlLink(ch){
