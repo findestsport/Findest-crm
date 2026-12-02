@@ -3,11 +3,12 @@
 //           cache-first for fonts/JS libs (biar cepet + jalan offline).
 // Skip Supabase API + wa.me + drive URLs — always network fresh.
 
-const CACHE_VERSION = 'findest-v83';
-const RUNTIME_CACHE = 'findest-runtime-v83';
+const CACHE_VERSION = 'findest-v84';
+const RUNTIME_CACHE = 'findest-runtime-v84';
 
 const CORE_ASSETS = [
   './catalog.html',
+  './pricelist.html',
   './admin-orders.html',
   './qr-generator.html',
   './manifest.json',
