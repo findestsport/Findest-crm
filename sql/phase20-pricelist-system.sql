@@ -4,11 +4,14 @@
 --   phase20a_get_pricelist_public      -> get_pricelist, get_pricelist_meta
 --   phase20b_broadcast_pricelist       -> broadcast_pricelist, check_broadcast_result
 --   phase20c_pl_settings_and_hpp       -> get_pl_settings, set_pl_settings, save_product_hpp
+--   phase20d_per_brand_margin          -> tabel pricelist_brand_margin; get_pricelist (per-brand),
+--                                         get_brand_margins, set_brand_margin, set_pl_round
 --
 -- MODEL HARGA:
---   base = products.hpp (modal). harga per channel = hpp x (1 + markup%), dibulatkan.
---   Konsinyasi = +50%, Beli Putus = +13% (seragam, dari rata-rata markup_pct customer).
---   Rate & pembulatan disimpan di config: pl_markup_konsi, pl_markup_bp, pl_round, pl_updated.
+--   base = products.hpp (modal). harga per channel = hpp x (1 + margin%), dibulatkan.
+--   margin diatur PER BRAND x per channel (tabel pricelist_brand_margin).
+--   Kalau brand belum di-set -> fallback ke default global (config pl_markup_konsi/bp).
+--   Default: Konsinyasi +50%, Beli Putus +13%. Pembulatan: config pl_round.
 --
 -- FRONTEND:
 --   pricelist.html?ch=konsi|bp  -> halaman publik (panggil get_pricelist + get_pricelist_meta).
