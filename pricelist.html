@@ -18,6 +18,7 @@
   .brand{display:flex;align-items:center;gap:10px}
   .logo{width:34px;height:34px;border-radius:9px;background:var(--gold);color:#1a1200;
         display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+  .hdr-logo{width:165px;max-width:62vw;height:auto;background:#fff;padding:7px 10px;border-radius:10px;display:block}
   .brand h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.3px}
   .brand .sub{font-size:11px;opacity:.85;margin-top:1px}
   .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -79,11 +80,9 @@
     .row{padding:5px 9px;border-top:1px solid #eef2f0;break-inside:avoid}
     .row .pr{color:#0e7c6b !important}
     /* cover letter */
-    .pc-lh{display:flex;align-items:center;gap:11px;border-bottom:3px solid #0e7c6b;padding-bottom:10px}
-    .pc-logo{width:46px;height:46px;border-radius:11px;background:#c6952f;color:#1a1200;display:flex;
-             align-items:center;justify-content:center;font-weight:800;font-size:20px}
-    .pc-lh h1{margin:0;font-size:22px;color:#0e7c6b;letter-spacing:1px;font-weight:800}
-    .pc-lh .s{font-size:10px;color:#5a6b67;margin-top:2px}
+    .pc-lh{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;border-bottom:3px solid #0e7c6b;padding-bottom:9px}
+    .pc-logoimg{width:255px;height:auto}
+    .pc-tag{font-size:9.5px;color:#5a6b67;text-align:right;line-height:1.5}
     .pc-date{text-align:right;margin:18px 0 8px;color:#3a4844}
     .pc-perihal{margin:14px 0;padding:9px 12px;background:#f0f6f4;border-left:4px solid #c6952f;font-size:11.5px}
     .pc-body p{margin:10px 0;text-align:justify;font-size:11px}
@@ -95,8 +94,8 @@
 
 <!-- ===== COVER LETTER (cetak saja) ===== -->
 <div class="print-cover">
-  <div class="pc-lh"><div class="pc-logo">FS</div>
-    <div><h1>FINDEST SPORT</h1><div class="s">Distributor Suplemen &amp; Nutrisi Olahraga — Bali</div></div></div>
+  <div class="pc-lh"><img src="logo-findest.png" alt="Findest Sport" class="pc-logoimg">
+    <div class="pc-tag">Distributor Suplemen &amp; Nutrisi Olahraga<br>Bali, Indonesia</div></div>
   <div class="pc-date" id="pc-date">Bali, —</div>
   <div>Kepada Yth,<br><b>Bapak/Ibu Mitra Findest Sport</b><br>di Tempat</div>
   <div class="pc-perihal"><b>Perihal:</b> <span id="pc-perihal">Daftar Harga Produk</span></div>
@@ -111,11 +110,7 @@
 <div class="wrap">
   <header>
     <div class="brand">
-      <div class="logo">FS</div>
-      <div>
-        <h1>FINDEST SPORT</h1>
-        <div class="sub">Distributor Suplemen — Bali</div>
-      </div>
+      <img src="logo-findest.png" alt="Findest Sport" class="hdr-logo">
     </div>
     <div class="meta">
       <span class="chip gold" id="chChannel">—</span>
