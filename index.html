@@ -1672,6 +1672,13 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
         <button class="btn btn-ghost" onclick="saveRound()">💾 Simpan</button>
         <div id="pl-updated" style="font-size:11px;color:var(--text-muted);margin-left:auto"></div>
       </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:10px 2px 2px;border-top:1px solid var(--hairline);margin-top:8px">
+        <div><label style="font-size:11px;color:var(--text-muted)">🗓️ Harga baru berlaku mulai <span style="color:var(--text-muted)">(buat pengumuman kenaikan H-7)</span></label><br>
+          <input id="pl-eff" type="date" class="search" style="width:180px"></div>
+        <button class="btn btn-ghost" onclick="saveEffective()">💾 Set tanggal</button>
+        <button class="btn btn-ghost" onclick="clearEffective()">✖️ Kosongkan</button>
+        <div id="pl-eff-info" style="font-size:11px;color:var(--text-muted);margin-left:auto;align-self:center"></div>
+      </div>
       <div id="pl-nohpp-warn" style="display:none;font-size:12px;color:var(--gold);margin-top:8px"></div>
     </div>
 
@@ -12596,6 +12603,8 @@ async function loadPricelistTab(){
       document.getElementById('pl-konsi-count').textContent = (s.n_konsi||0) + ' customer punya WA';
       document.getElementById('pl-bp-count').textContent = (s.n_bp||0) + ' customer punya WA';
       document.getElementById('pl-updated').textContent = 'Terakhir update harga: ' + (s.updated||'-');
+      document.getElementById('pl-eff').value = s.effective || '';
+      _renderEffInfo(s.effective_txt);
       const warn = document.getElementById('pl-nohpp-warn');
       if(s.n_no_hpp>0){ warn.style.display='block'; warn.innerHTML = '⚠️ <b>'+s.n_no_hpp+' produk aktif belum ada HPP</b> — ga muncul di pricelist. Isi HPP-nya (filter "Tanpa HPP").'; }
       else warn.style.display='none';
@@ -12679,6 +12688,26 @@ async function saveRound(){
   plRound = r;
   await loadPricelistTab();
   showToast('✅ Pembulatan tersimpan');
+}
+function _renderEffInfo(txt){
+  const el = document.getElementById('pl-eff-info'); if(!el) return;
+  if(txt) el.innerHTML = '📢 Mode <b style="color:var(--gold)">Pengumuman</b> — berlaku ' + txt;
+  else el.innerHTML = 'Mode biasa (ga ada pengumuman)';
+}
+async function saveEffective(){
+  const v = document.getElementById('pl-eff').value;
+  if(!v){ showToast('Pilih tanggal dulu','error'); return; }
+  const { data, error } = await sb.rpc('set_pl_effective', { p_date: v });
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal set tanggal'),'error'); return; }
+  _renderEffInfo(data.effective);
+  showToast('✅ Berlaku mulai ' + data.effective + ' — broadcast jadi mode pengumuman kenaikan');
+}
+async function clearEffective(){
+  const { data, error } = await sb.rpc('set_pl_effective', { p_date: '' });
+  if(error){ showToast('❌ '+error.message,'error'); return; }
+  document.getElementById('pl-eff').value = '';
+  _renderEffInfo(null);
+  showToast('✅ Mode pengumuman dimatiin — broadcast balik biasa');
 }
 function openPlPage(ch){ window.open(plPageUrl(ch),'_blank'); }
 function copyPlLink(ch){
