@@ -4839,8 +4839,10 @@ async function addOrd() {
   // Parse item order → produk_json (dibaca invoice buat rincian + trigger buat potong stok)
   let _ordItems = [];
   try { _ordItems = JSON.parse(document.getElementById('ord-produk').value || '[]') || []; } catch(e) { _ordItems = []; }
+  const custObj = (cache.customers||[]).find(c=>c.nama===cust);
   const newOrd = {
     no_order: 'ORD-' + Date.now(),
+    customer_id: custObj?.id || null,   // WAJIB: biar reminder WA & stok bisa link ke customer
     customer_nama: cust,
     tgl_order: document.getElementById('ord-tgl').value || ymdLocal(),
     produk: _ordItems.length ? _ordItems.map(i => `${i.nama} x${i.qty}`).join(', ') : document.getElementById('ord-produk').value,
@@ -4848,8 +4850,8 @@ async function addOrd() {
     total_nilai: parseRp(document.getElementById('ord-total').value)||0,
     pembayaran: document.getElementById('ord-bayar').value,
     sales_pic: document.getElementById('ord-sales-pic')?.value||null,
-    channel_tipe: (cache.customers||[]).find(c=>c.nama===cust)?.tipe||null,
-    channel_sistem: (cache.customers||[]).find(c=>c.nama===cust)?.sistem||null,
+    channel_tipe: custObj?.tipe||null,
+    channel_sistem: custObj?.sistem||null,
     status: 'Proses'
   };
 
