@@ -455,27 +455,24 @@ function getOrderIdFromUrl(){
   const o=p.get('o');
   return o&&/^\d+$/.test(o)?parseInt(o):null;
 }
-function applyCustomerMarkup() {
+async function applyPricing() {
   if(!products || !products.length) return;
-  // Priority: customer markup_pct (kalo authed) > catalog_default_markup (public view)
-  let mkp = null;
-  let source = 'default';
-  if(currentCustomer) {
-    const custMkp = parseFloat(currentCustomer.markup_pct);
-    if(!isNaN(custMkp) && custMkp > 0) { mkp = custMkp; source = 'customer'; }
-  }
-  if(mkp === null) {
-    if(defaultMarkupPct > 0) { mkp = defaultMarkupPct; source = 'default'; }
-    else return; // no markup at all
-  }
-  const mult = 1 + mkp/100;
-  products.forEach(p => {
-    if(p._baseHarga == null) p._baseHarga = p.harga;
-    p.harga = Math.round((p._baseHarga||0) * mult);
-  });
-  if(source === 'customer') {
+  // Harga ngikut Pricelist (sumber tunggal): per-brand margin per channel.
+  // Konsi customer -> harga konsi · Beli Putus -> harga beli putus · publik -> konsi (retail)
+  const channel = currentCustomer
+    ? (currentCustomer.sistem === 'Konsinyasi' ? 'konsi' : 'bp')
+    : 'konsi';
+  try {
+    const { data: pl } = await SB.rpc('get_pricelist', { p_channel: channel });
+    if(pl && pl.length){
+      const byId = {}; pl.forEach(r => { byId[r.id] = r.harga_jual; });
+      products.forEach(p => { p.harga = (byId[p.id] != null) ? byId[p.id] : 0; });
+    }
+  } catch(e){ console.warn('[Findest] pricing:', e); }
+  if(currentCustomer){
     const subEl = document.getElementById('custBannerSub');
-    if(subEl && !subEl.textContent.includes('Markup')) subEl.textContent += ` · Markup ${mkp}%`;
+    const chLabel = channel==='konsi' ? 'Konsinyasi' : 'Beli Putus';
+    if(subEl && !subEl.textContent.includes('Harga')) subEl.textContent += ` · Harga ${chLabel}`;
   }
 }
 
@@ -492,7 +489,7 @@ async function loadCustomer(){
     document.getElementById('custBannerSub').textContent=(isKonsi?'Auto-log ke Konsinyasi ':'')+data.tipe;
     banner.classList.add('show');
     // Apply markup jika udah loaded products
-    if(products && products.length) { applyCustomerMarkup(); render(); }
+    if(products && products.length) { await applyPricing(); render(); }
   }catch(e){console.error('[Findest] loadCustomer:',e);}
 }
 
@@ -520,7 +517,7 @@ async function loadProducts(){
   const{data,error}=await SB.from('products').select('*').eq('status','Aktif').order('brand',{ascending:true});
   if(error){document.getElementById('productGrid').innerHTML='<div class="empty-state"><div class="empty-icon">⚠️</div><p>Gagal load produk. Cek koneksi.</p></div>';return;}
   products=data||[];
-  applyCustomerMarkup();
+  await applyPricing();
   document.getElementById('sn1').textContent=products.length;
   render();
 }
