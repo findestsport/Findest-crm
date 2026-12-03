@@ -1681,19 +1681,9 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
       <div id="pl-nohpp-warn" style="display:none;font-size:12px;color:var(--gold);margin-top:8px"></div>
     </div>
 
-    <!-- Margin per Brand -->
-    <div class="card" style="margin-bottom:14px">
-      <div class="card-h">
-        <div><div class="card-title">📊 Margin per Brand</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Naik/turunin margin tiap brand. Ketik % → langsung kesimpen & semua harga brand itu ke-update.</div></div>
-      </div>
-      <div class="tbl-wrap">
-        <table id="tbl-brand-mk"><thead><tr>
-          <th>Brand</th><th>Produk</th><th>Margin Konsi %</th><th>Margin Beli Putus %</th><th>Contoh (HPP → Konsi / BP)</th>
-        </tr></thead>
-        <tbody id="tb-brand-mk"><tr><td colspan="5"><div class="empty"><div class="spinner"></div></div></td></tr></tbody>
-        </table>
-      </div>
+    <!-- Info: margin per produk -->
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;padding:10px 12px;background:var(--surface-1);border-radius:10px;border:1px solid var(--hairline)">
+      💡 <b style="color:var(--text)">Margin sekarang per produk.</b> Atur langsung di tabel harga bawah — ketik <b>% Konsi</b> / <b>% Beli Putus</b> tiap produk, harga jual &amp; untung (Rp) langsung keitung. HPP naik? harga ikut otomatis.
     </div>
 
     <!-- Test ke nomor pribadi dulu -->
@@ -1729,8 +1719,8 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
     <!-- Tabel harga -->
     <div class="card">
       <div class="card-h">
-        <div><div class="card-title">📋 Daftar Harga (produk aktif)</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Edit HPP → pindah kolom/Enter buat simpan. Harga 2 channel langsung keitung.</div></div>
+        <div><div class="card-title">📋 Daftar Harga &amp; Margin (produk aktif)</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Ketik HPP &amp; % tiap produk → pindah kolom/Enter buat simpan. Harga + untung langsung keitung.</div></div>
         <div style="font-size:12px;color:var(--text-muted)" id="pl-count"></div>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
@@ -1742,11 +1732,11 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
       </div>
       <div class="tbl-wrap">
         <table id="tbl-pl"><thead><tr>
-          <th>Brand</th><th>Nama Produk</th><th>HPP (modal)</th>
-          <th>Harga Konsi</th>
-          <th>Harga Beli Putus</th>
+          <th>Produk</th><th>HPP (modal)</th>
+          <th>% Konsi</th><th>Harga Konsi</th>
+          <th>% Beli Putus</th><th>Harga Beli Putus</th>
         </tr></thead>
-        <tbody id="tb-pl"><tr><td colspan="5"><div class="empty"><div class="spinner"></div></div></td></tr></tbody>
+        <tbody id="tb-pl"><tr><td colspan="6"><div class="empty"><div class="spinner"></div></div></td></tr></tbody>
         </table>
       </div>
     </div>
@@ -12583,22 +12573,32 @@ let brandMarkups = {};
 
 // ===== PRICELIST TAB =====
 let plProducts = [];
-let plBrandMk = {};      // brand -> {konsi, bp, n, hpp}
+let plBrandMk = {};      // (legacy, unused)
 let plRound = 500;
+let plDefaults = { konsi:50, bp:13 };  // global default margin (fallback buat produk baru)
 
 function plPageUrl(ch){
   const path = window.location.pathname.replace(/[^/]*$/,'');
   return window.location.origin + path + 'pricelist.html?ch=' + (ch==='bp'?'bp':'konsi');
 }
-function _plMk(brand, ch){
-  const m = plBrandMk[brand];
-  if(!m) return ch==='bp'?13:50;
-  return ch==='bp' ? (m.bp??13) : (m.konsi??50);
-}
-function _plPrice(hpp, ch, brand){
+function plPriceP(hpp, mkPct, defPct){
   if(!hpp || hpp<=0) return 0;
   const r = plRound||500;
-  return Math.round(hpp*(1+_plMk(brand,ch)/100)/r)*r;
+  const mk = (mkPct===null||mkPct===undefined||isNaN(mkPct)) ? defPct : parseFloat(mkPct);
+  return Math.round(hpp*(1+mk/100)/r)*r;
+}
+function _plCell(id){
+  const hpp = parseInt((document.getElementById('pl-hpp-'+id)||{}).value)||0;
+  const mkkV = parseFloat((document.getElementById('pl-mkk-'+id)||{}).value);
+  const mkbV = parseFloat((document.getElementById('pl-mkb-'+id)||{}).value);
+  const noHpp = hpp<=0;
+  const hk = plPriceP(hpp, isNaN(mkkV)?null:mkkV, plDefaults.konsi);
+  const hb = plPriceP(hpp, isNaN(mkbV)?null:mkbV, plDefaults.bp);
+  const set=(eid,txt)=>{ const el=document.getElementById(eid); if(el) el.textContent=txt; };
+  set('pl-k-'+id, noHpp?'—':fmt(hk));
+  set('pl-b-'+id, noHpp?'—':fmt(hb));
+  set('pl-ku-'+id, noHpp?'':('untung +'+fmt(hk-hpp)));
+  set('pl-bu-'+id, noHpp?'':('untung +'+fmt(hb-hpp)));
 }
 function _bkey(b){ return (b||'').replace(/[^a-zA-Z0-9]/g,'_'); }
 async function loadPricelistTab(){
@@ -12606,6 +12606,7 @@ async function loadPricelistTab(){
     const { data: s } = await sb.rpc('get_pl_settings');
     if(s){
       plRound = parseFloat(s.round)||500;
+      plDefaults = { konsi: parseFloat(s.konsi)||50, bp: parseFloat(s.bp)||13 };
       document.getElementById('pl-round').value = plRound;
       document.getElementById('pl-konsi-count').textContent = (s.n_konsi||0) + ' customer punya WA';
       document.getElementById('pl-bp-count').textContent = (s.n_bp||0) + ' customer punya WA';
@@ -12616,12 +12617,8 @@ async function loadPricelistTab(){
       if(s.n_no_hpp>0){ warn.style.display='block'; warn.innerHTML = '⚠️ <b>'+s.n_no_hpp+' produk aktif belum ada HPP</b> — ga muncul di pricelist. Isi HPP-nya (filter "Tanpa HPP").'; }
       else warn.style.display='none';
     }
-    const { data: bm } = await sb.rpc('get_brand_margins');
-    plBrandMk = {};
-    (bm||[]).forEach(r => { plBrandMk[r.brand] = { konsi:parseFloat(r.konsi), bp:parseFloat(r.bp), n:r.n_produk, hpp:r.hpp_sample }; });
-    renderBrandMargins(bm||[]);
   } catch(e){ console.warn('pl load', e); }
-  const { data, error } = await sb.from('products').select('id,nama,brand,kategori,hpp,status').eq('status','Aktif').order('brand').order('nama');
+  const { data, error } = await sb.from('products').select('id,nama,brand,kategori,hpp,mk_konsi,mk_bp,status').eq('status','Aktif').order('brand').order('nama');
   if(error){ showToast(error.message,'error'); return; }
   plProducts = data || [];
   renderPlTable();
@@ -12665,28 +12662,46 @@ function renderPlTable(){
   if(q) rows = rows.filter(p => (p.nama+' '+(p.brand||'')).toLowerCase().includes(q));
   document.getElementById('pl-count').textContent = rows.length + ' produk';
   const tb = document.getElementById('tb-pl');
-  if(!rows.length){ tb.innerHTML = '<tr><td colspan="5"><div class="empty"><div class="empty-txt">Ga ada produk</div></div></td></tr>'; return; }
+  if(!rows.length){ tb.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="empty-txt">Ga ada produk</div></div></td></tr>'; return; }
+  const inS = 'width:56px;padding:5px 6px;border:1px solid var(--hairline);border-radius:6px;background:var(--surface-1);color:var(--text)';
+  const hS = 'width:104px;padding:5px 7px;border:1px solid var(--hairline);border-radius:6px;background:var(--surface-1);color:var(--text)';
+  const subS = 'font-size:10px;color:var(--text-muted);font-weight:400;margin-top:2px';
   tb.innerHTML = rows.map(p => {
     const noHpp = !p.hpp || p.hpp<=0;
+    const hpp = p.hpp||0;
+    const mkk = (p.mk_konsi===null||p.mk_konsi===undefined) ? plDefaults.konsi : p.mk_konsi;
+    const mkb = (p.mk_bp===null||p.mk_bp===undefined) ? plDefaults.bp : p.mk_bp;
+    const hk = plPriceP(hpp, (p.mk_konsi??null), plDefaults.konsi);
+    const hb = plPriceP(hpp, (p.mk_bp??null), plDefaults.bp);
     return '<tr'+(noHpp?' style="background:rgba(201,154,46,.10)"':'')+'>'+
-      '<td>'+ (p.brand||'-') +'</td>'+
-      '<td class="fw6">'+ (p.nama||'') +'</td>'+
-      '<td><input type="number" value="'+(p.hpp||'')+'" onchange="savePlHpp('+p.id+',this)" style="width:110px;padding:5px 7px;border:1px solid var(--hairline);border-radius:6px;background:var(--surface-1);color:var(--text)" placeholder="0"></td>'+
-      '<td class="fw6" id="pl-k-'+p.id+'" style="color:var(--teal-light)">'+ (noHpp?'—':fmt(_plPrice(p.hpp,'konsi',p.brand))) +'</td>'+
-      '<td id="pl-b-'+p.id+'">'+ (noHpp?'—':fmt(_plPrice(p.hpp,'bp',p.brand))) +'</td>'+
+      '<td><div style="font-size:10px;color:var(--text-muted)">'+(p.brand||'-')+'</div><div class="fw6">'+ (p.nama||'') +'</div></td>'+
+      '<td><input id="pl-hpp-'+p.id+'" type="number" value="'+(p.hpp||'')+'" onchange="savePlHpp('+p.id+')" style="'+hS+'" placeholder="0"></td>'+
+      '<td><input id="pl-mkk-'+p.id+'" type="number" value="'+mkk+'" oninput="_plCell('+p.id+')" onchange="savePM('+p.id+')" style="'+inS+'"> %</td>'+
+      '<td class="fw6" style="color:var(--teal-light)"><span id="pl-k-'+p.id+'">'+ (noHpp?'—':fmt(hk)) +'</span><div style="'+subS+'" id="pl-ku-'+p.id+'">'+(noHpp?'':'untung +'+fmt(hk-hpp))+'</div></td>'+
+      '<td><input id="pl-mkb-'+p.id+'" type="number" value="'+mkb+'" oninput="_plCell('+p.id+')" onchange="savePM('+p.id+')" style="'+inS+'"> %</td>'+
+      '<td class="fw6"><span id="pl-b-'+p.id+'">'+ (noHpp?'—':fmt(hb)) +'</span><div style="'+subS+'" id="pl-bu-'+p.id+'">'+(noHpp?'':'untung +'+fmt(hb-hpp))+'</div></td>'+
     '</tr>';
   }).join('');
 }
-async function savePlHpp(id, inp){
+async function savePlHpp(id){
+  const inp = document.getElementById('pl-hpp-'+id);
   const val = parseInt(inp.value)||0;
   const { data, error } = await sb.rpc('save_product_hpp', { p_id:id, p_hpp:val });
   if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan HPP'),'error'); return; }
   const p = plProducts.find(x=>x.id===id); if(p) p.hpp = val;
-  const br = p?p.brand:null, noHpp = val<=0;
-  const k=document.getElementById('pl-k-'+id), b=document.getElementById('pl-b-'+id);
-  if(k) k.textContent = noHpp?'—':fmt(_plPrice(val,'konsi',br));
-  if(b) b.textContent = noHpp?'—':fmt(_plPrice(val,'bp',br));
+  _plCell(id);
   showToast('✅ HPP tersimpan');
+}
+async function savePM(id){
+  const mkkV = parseFloat((document.getElementById('pl-mkk-'+id)||{}).value);
+  const mkbV = parseFloat((document.getElementById('pl-mkb-'+id)||{}).value);
+  const konsi = isNaN(mkkV)?null:mkkV;
+  const bp = isNaN(mkbV)?null:mkbV;
+  const { data, error } = await sb.rpc('set_product_margin', { p_id:id, p_konsi:konsi, p_bp:bp });
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan margin'),'error'); return; }
+  const p = plProducts.find(x=>x.id===id); if(p){ p.mk_konsi=konsi; p.mk_bp=bp; }
+  _plCell(id);
+  showToast('✅ Margin tersimpan');
 }
 async function saveRound(){
   const r = parseInt(document.getElementById('pl-round').value)||500;
