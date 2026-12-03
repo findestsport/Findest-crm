@@ -143,7 +143,7 @@
     <div class="hero-until" id="h-until" style="display:none">🗓️ <span id="h-until-txt"></span></div>
   </header>
 
-  <div class="stripbar" id="stripbar">🔥 PROMO SPESIAL</div>
+  <div class="stripbar" id="stripbar">🔥 HARGA SPESIAL · STOK TERBATAS</div>
 
   <div class="content">
     <div class="sec-h" id="sec-h" style="display:none">Promo lainnya 👇</div>
@@ -195,7 +195,7 @@ async function load(){
   const title = (meta && meta.title) || 'Promo Spesial';
   const untilTxt = meta && meta.until_txt;
   document.getElementById('h-title').textContent = title.toUpperCase();
-  document.getElementById('stripbar').textContent = '🔥 PROMO SPESIAL · SEGMEN ' + chLabel.toUpperCase();
+  document.getElementById('stripbar').textContent = '🔥 HARGA SPESIAL · STOK TERBATAS';
   if(untilTxt){ document.getElementById('h-until').style.display='inline-flex'; document.getElementById('h-until-txt').textContent='Berlaku s/d '+untilTxt; }
 
   ALL = rows || [];
