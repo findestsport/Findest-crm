@@ -12587,8 +12587,9 @@ function plPriceP(hpp, mkPct, defPct){
   const mk = (mkPct===null||mkPct===undefined||isNaN(mkPct)) ? defPct : parseFloat(mkPct);
   return Math.round(hpp*(1+mk/100)/r)*r;
 }
+function plDot(n){ n = parseInt(String(n).replace(/[^0-9]/g,''))||0; return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
 function _plCell(id){
-  const hpp = parseInt((document.getElementById('pl-hpp-'+id)||{}).value)||0;
+  const hpp = parseInt(String((document.getElementById('pl-hpp-'+id)||{}).value||'').replace(/[^0-9]/g,''))||0;
   const mkkV = parseFloat((document.getElementById('pl-mkk-'+id)||{}).value);
   const mkbV = parseFloat((document.getElementById('pl-mkb-'+id)||{}).value);
   const noHpp = hpp<=0;
@@ -12675,7 +12676,7 @@ function renderPlTable(){
     const hb = plPriceP(hpp, (p.mk_bp??null), plDefaults.bp);
     return '<tr'+(noHpp?' style="background:rgba(201,154,46,.10)"':'')+'>'+
       '<td><div style="font-size:10px;color:var(--text-muted)">'+(p.brand||'-')+'</div><div class="fw6">'+ (p.nama||'') +'</div></td>'+
-      '<td><input id="pl-hpp-'+p.id+'" type="number" value="'+(p.hpp||'')+'" onchange="savePlHpp('+p.id+')" style="'+hS+'" placeholder="0"></td>'+
+      '<td><input id="pl-hpp-'+p.id+'" type="text" inputmode="numeric" value="'+(p.hpp?plDot(p.hpp):'')+'" oninput="_plCell('+p.id+')" onchange="savePlHpp('+p.id+')" style="'+hS+'" placeholder="0"></td>'+
       '<td><input id="pl-mkk-'+p.id+'" type="number" value="'+mkk+'" oninput="_plCell('+p.id+')" onchange="savePM('+p.id+')" style="'+inS+'"> %</td>'+
       '<td class="fw6" style="color:var(--teal-light)"><span id="pl-k-'+p.id+'">'+ (noHpp?'—':fmt(hk)) +'</span><div style="'+subS+'" id="pl-ku-'+p.id+'">'+(noHpp?'':'untung +'+fmt(hk-hpp))+'</div></td>'+
       '<td><input id="pl-mkb-'+p.id+'" type="number" value="'+mkb+'" oninput="_plCell('+p.id+')" onchange="savePM('+p.id+')" style="'+inS+'"> %</td>'+
@@ -12685,10 +12686,11 @@ function renderPlTable(){
 }
 async function savePlHpp(id){
   const inp = document.getElementById('pl-hpp-'+id);
-  const val = parseInt(inp.value)||0;
+  const val = parseInt(String(inp.value||'').replace(/[^0-9]/g,''))||0;
   const { data, error } = await sb.rpc('save_product_hpp', { p_id:id, p_hpp:val });
   if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan HPP'),'error'); return; }
   const p = plProducts.find(x=>x.id===id); if(p) p.hpp = val;
+  if(inp) inp.value = val ? plDot(val) : '';
   _plCell(id);
   showToast('✅ HPP tersimpan');
 }
