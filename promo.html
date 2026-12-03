@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promo — Findest Sport</title>
+<style>
+  :root{
+    --teal:#0e7c6b; --teal-d:#0a5d50; --gold:#c6952f; --promo:#d92d20; --save:#0a8a4a;
+    --ink:#13201e; --muted:#6b7a77; --line:#e6ece9; --bg:#f4f7f5; --card:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.4}
+  .wrap{max-width:760px;margin:0 auto;padding:0 14px 60px}
+  header{position:sticky;top:0;z-index:20;background:var(--teal);color:#fff;
+         margin:0 -14px;padding:14px 16px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  .hdr-logo{width:160px;max-width:60vw;height:auto;background:#fff;padding:7px 10px;border-radius:10px;display:block}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+        padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+  .chip.promo{background:var(--promo);border-color:var(--promo);color:#fff}
+  .toolbar{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .search{position:relative;flex:1}
+  .search input{width:100%;padding:10px 12px 10px 36px;border:none;border-radius:10px;font-size:14px;outline:none;background:#fff;color:var(--ink)}
+  .search svg{position:absolute;left:11px;top:11px;opacity:.5}
+  .pdfbtn{background:var(--gold);color:#201700;border:none;border-radius:10px;padding:0 13px;height:40px;
+          font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+  .hero{margin:14px 0 4px;text-align:center}
+  .hero .big{font-size:22px;font-weight:900;letter-spacing:.3px;color:var(--promo);display:flex;align-items:center;justify-content:center;gap:8px}
+  .hero .sub{font-size:13px;color:var(--muted);margin-top:3px}
+  .hero .sub b{color:var(--gold)}
+  .note{font-size:11px;color:var(--muted);text-align:center;margin:10px 0 4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin-top:12px}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .pc-badge{position:absolute;top:8px;left:8px;background:var(--promo);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;letter-spacing:.3px;z-index:2}
+  .pc-img{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .pc-img img{width:100%;height:100%;object-fit:contain}
+  .pc-emoji{font-size:40px}
+  .pc-body{padding:10px 11px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .pc-nm{font-size:13px;font-weight:700;line-height:1.25}
+  .pc-br{font-size:10.5px;color:var(--muted)}
+  .pc-prices{margin-top:auto;padding-top:6px}
+  .pc-normal{font-size:12px;color:var(--muted);text-decoration:line-through}
+  .pc-promo{font-size:17px;font-weight:900;color:var(--promo);line-height:1.1}
+  .pc-hemat{display:inline-block;margin-top:4px;background:#e7f6ee;color:var(--save);font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:20px}
+  .empty{text-align:center;color:var(--muted);padding:46px 10px;font-size:14px}
+  footer{text-align:center;color:var(--muted);font-size:11px;margin-top:26px;line-height:1.6}
+  .skel{height:210px;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:14px}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .print-head{display:none}
+  @media (prefers-color-scheme:dark){
+    :root{--ink:#e8eeec;--muted:#93a39f;--line:#223029;--bg:#0d1512;--card:#141e1a}
+    .search input{background:#1b2723;color:#e8eeec}
+    .pc-img{background:#f3f4f6}
+    .pc-hemat{background:#123; color:#45d98a}
+  }
+  /* ============ CETAK / FLYER A4 ============ */
+  @media print{
+    @page{ size:A4; margin:11mm 10mm; }
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff;color:#13201e}
+    .wrap{max-width:none;margin:0;padding:0}
+    header,.toolbar,.note,.hero,footer,.skel,.search{display:none !important}
+    .print-head{display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--promo);padding-bottom:9px;margin-bottom:12px}
+    .print-head img{width:180px;height:auto}
+    .print-head .ph-t{flex:1;text-align:right}
+    .print-head .ph-t .t1{font-size:26px;font-weight:900;color:var(--promo);line-height:1;letter-spacing:.5px}
+    .print-head .ph-t .t2{font-size:12px;color:#3a4844;margin-top:4px;font-weight:700}
+    .grid{grid-template-columns:repeat(3,1fr);gap:9px;margin:0}
+    .pcard{border:1px solid #e3e9e6;border-radius:9px;break-inside:avoid}
+    .pc-img{aspect-ratio:1/1}
+    .pc-promo{color:var(--promo) !important}
+    .pc-hemat{background:#e7f6ee !important;color:var(--save) !important}
+    .pf-foot{display:block !important;text-align:center;margin-top:12px;padding-top:8px;border-top:1px solid #e3e9e6;font-size:10px;color:#5a6b67}
+  }
+  .pf-foot{display:none}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <img src="logo-findest.png" alt="Findest Sport" class="hdr-logo">
+    <div class="meta">
+      <span class="chip promo">🔥 PROMO</span>
+      <span class="chip" id="chChannel">—</span>
+      <span class="chip" id="chUntil">—</span>
+      <span class="chip" id="chCount">—</span>
+    </div>
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input id="q" type="search" placeholder="Cari produk / brand…" autocomplete="off">
+      </div>
+      <button class="pdfbtn" onclick="window.print()">🖨️ Print Flyer</button>
+    </div>
+  </header>
+
+  <!-- Header khusus cetak (flyer) -->
+  <div class="print-head">
+    <img src="logo-findest.png" alt="Findest Sport">
+    <div class="ph-t"><div class="t1" id="pf-title">🔥 PROMO SPESIAL</div><div class="t2" id="pf-until">&nbsp;</div></div>
+  </div>
+
+  <div class="hero">
+    <div class="big">🔥 <span id="h-title">Promo</span></div>
+    <div class="sub" id="h-until"></div>
+  </div>
+
+  <div class="note">💡 Selama persediaan masih ada. Hubungi kami untuk pemesanan.</div>
+
+  <div id="list" class="grid">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </div>
+
+  <div class="pf-foot" id="pf-foot">Findest Sport · Stok terbatas, selama persediaan masih ada · Hubungi kami untuk pemesanan</div>
+  <footer>Findest Sport • Promo resmi</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB = supabase.createClient(
+  'https://wuejoxgbtvmlrriwlofk.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1ZWpveGdidHZtbHJyaXdsb2ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyNjY1NTQsImV4cCI6MjA5Mjg0MjU1NH0.nq0xlsuXeJNXtb8SisPQ3Ml5fXNy2vguVRJ8pNFGai0'
+);
+
+const params = new URLSearchParams(location.search);
+let channel = (params.get('ch') || 'konsi').toLowerCase();
+channel = ['bp','beliputus','beli_putus','beli-putus'].includes(channel) ? 'bp' : 'konsi';
+
+const rp = n => 'Rp ' + (n||0).toLocaleString('id-ID');
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EM = {ON:'🥤',BSN:'💪',ISOPURE:'🥛',MUTANT:'☣️',EVOLENE:'⚡',FITBAR:'🍫',HOTTO:'☕',FITLIFE:'🔥','M1 Pro':'🏋️',PROVUS:'🧪',RIMBALIFE:'🌿',SPORTISI:'🥇',VECTORLABS:'🧬',HYGO:'⚡',BIOTECH:'🧫'};
+function convFoto(url){
+  if(!url) return null;
+  const m = url.match(/[?&]id=([^&]+)/) || url.match(/\/d\/([^\/]+)/);
+  if(m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400';
+  return url;
+}
+
+let ALL = [];
+
+async function load(){
+  const [{data:meta}, {data:rows, error}] = await Promise.all([
+    SB.rpc('get_promo_meta'),
+    SB.rpc('get_promo', { p_channel: channel })
+  ]);
+  if(error){ document.getElementById('list').className=''; document.getElementById('list').innerHTML = '<div class="empty">Gagal memuat promo. Coba refresh ya.</div>'; return; }
+
+  const chLabel = channel==='bp' ? 'Beli Putus' : 'Konsinyasi';
+  const title = (meta && meta.title) || 'Promo Spesial';
+  const untilTxt = meta && meta.until_txt;
+
+  document.getElementById('chChannel').textContent = chLabel;
+  document.getElementById('chUntil').textContent = untilTxt ? ('s/d ' + untilTxt) : 'Berlaku sekarang';
+  document.getElementById('chCount').textContent = (rows ? rows.length : 0) + ' item';
+  document.getElementById('h-title').textContent = title;
+  document.getElementById('pf-title').textContent = '🔥 ' + title.toUpperCase();
+  document.getElementById('h-until').innerHTML = untilTxt ? ('Berlaku s/d <b>' + esc(untilTxt) + '</b>') : '';
+  document.getElementById('pf-until').textContent = untilTxt ? ('Berlaku s/d ' + untilTxt + '  ·  Segmen ' + chLabel) : ('Segmen ' + chLabel);
+
+  ALL = rows || [];
+  render('');
+}
+
+function render(filter){
+  const f = (filter||'').trim().toLowerCase();
+  const rows = f ? ALL.filter(r => (r.nama+' '+(r.brand||'')).toLowerCase().includes(f)) : ALL;
+  const list = document.getElementById('list');
+  list.className = 'grid';
+  if(!rows.length){
+    list.className='';
+    list.innerHTML = '<div class="empty">Belum ada promo aktif saat ini. 🙏</div>';
+    return;
+  }
+  list.innerHTML = rows.map(r => {
+    const foto = convFoto(r.foto_url);
+    const em = EM[r.brand] || '📦';
+    const img = foto
+      ? '<img loading="lazy" src="'+esc(foto)+'" alt="'+esc(r.nama)+'" onerror="this.parentNode.innerHTML=\'<span class=pc-emoji>'+em+'</span>\'">'
+      : '<span class="pc-emoji">'+em+'</span>';
+    return '<div class="pcard"><div class="pc-badge">PROMO</div>'+
+      '<div class="pc-img">'+img+'</div>'+
+      '<div class="pc-body">'+
+        '<div class="pc-nm">'+esc(r.nama)+'</div>'+
+        (r.brand ? '<div class="pc-br">'+esc(r.brand)+(r.satuan?(' · '+esc(r.satuan)):'')+'</div>' : '')+
+        '<div class="pc-prices">'+
+          '<div class="pc-normal">'+rp(r.harga_normal)+'</div>'+
+          '<div class="pc-promo">'+rp(r.harga_promo)+'</div>'+
+          '<span class="pc-hemat">HEMAT '+rp(r.hemat)+'</span>'+
+        '</div>'+
+      '</div></div>';
+  }).join('');
+}
+
+let t;
+document.getElementById('q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => render(e.target.value), 120); });
+
+load();
+</script>
+</body>
+</html>

@@ -1540,6 +1540,7 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
     <button class="ptab active" onclick="gtab('g-out',this)">🏪 Outlets</button>
     <button class="ptab" onclick="gtab('g-catalog',this);loadCatalog()">📦 Catalog</button>
     <button class="ptab" onclick="gtab('g-pricelist',this);loadPricelistTab()">🏷️ Pricelist</button>
+    <button class="ptab" onclick="gtab('g-promo',this);loadPromoTab()">🔥 Promo</button>
     <button class="ptab" onclick="gtab('g-batch',this);loadBatches()">🧪 Batch</button>
   </div>
   <div id="g-out">
@@ -1737,6 +1738,79 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
           <th>% Beli Putus</th><th>Harga Beli Putus</th>
         </tr></thead>
         <tbody id="tb-pl"><tr><td colspan="6"><div class="empty"><div class="spinner"></div></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMO / CLEARANCE -->
+  <div id="g-promo" style="display:none">
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><div><div class="card-title">🔥 Pengaturan Promo</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Judul + tanggal berlaku + lantai untung. Harga promo dijaga gak boleh di bawah modal + lantai.</div></div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:4px 2px 2px">
+        <div><label style="font-size:11px;color:var(--text-muted)">Judul promo</label><br>
+          <input id="promo-title" class="search" style="width:200px" placeholder="Promo Akhir Tahun"></div>
+        <div><label style="font-size:11px;color:var(--text-muted)">Berlaku s/d</label><br>
+          <input id="promo-until" type="date" class="search" style="width:160px"></div>
+        <div><label style="font-size:11px;color:var(--text-muted)">Lantai untung (%)</label><br>
+          <input id="promo-floor" type="number" class="search" style="width:90px" value="5" oninput="_renderPromoFloorInfo()"></div>
+        <button class="btn btn-ghost" onclick="savePromoMeta()">💾 Simpan</button>
+        <button class="btn btn-ghost" onclick="resetPromo()" style="color:var(--red)">🗑️ Reset semua promo</button>
+        <div id="promo-floor-info" style="font-size:11px;color:var(--text-muted);margin-left:auto;align-self:center"></div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;padding:10px 12px;background:var(--surface-1);border-radius:10px;border:1px solid var(--hairline)">
+      💡 Ketik <b style="color:var(--text)">Harga Promo</b> di barang yang mau didiskon (kosongin = gak ikut promo). Hemat-nya langsung keitung. Harga promo <b>gak boleh di bawah lantai untung</b> — otomatis ditolak. Barang promo muncul di broadcast + flyer.
+    </div>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:9px 11px;background:var(--surface-1);border-radius:10px;border:1px solid var(--hairline)">
+      <span style="font-size:12px;color:var(--text-muted)">🧪 Test dulu ke nomor pribadi:</span>
+      <input id="promo-test-num" class="search" placeholder="08xxxxxxxx" style="width:150px">
+      <button class="btn btn-ghost" onclick="testBroadcastPromo('konsi')">Test Konsi</button>
+      <button class="btn btn-ghost" onclick="testBroadcastPromo('bp')">Test Beli Putus</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px">
+      <div class="card">
+        <div class="card-title">🏪 Konsinyasi</div>
+        <div style="font-size:12px;color:var(--text-muted);margin:4px 0" id="promo-konsi-count">—</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn btn-ghost" onclick="openPromoPage('konsi')">👁️ Flyer</button>
+          <button class="btn btn-ghost" onclick="copyPromoLink('konsi')">🔗 Copy link</button>
+          <button class="btn btn-primary" onclick="broadcastPromo('konsi')">📢 Broadcast</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🛒 Beli Putus</div>
+        <div style="font-size:12px;color:var(--text-muted);margin:4px 0" id="promo-bp-count">—</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn btn-ghost" onclick="openPromoPage('bp')">👁️ Flyer</button>
+          <button class="btn btn-ghost" onclick="copyPromoLink('bp')">🔗 Copy link</button>
+          <button class="btn btn-primary" onclick="broadcastPromo('bp')">📢 Broadcast</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div><div class="card-title">📋 Set Harga Promo</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Ketik harga promo per produk. Kosongin kalau gak ikut promo.</div></div>
+        <div style="font-size:12px;color:var(--text-muted)" id="promo-count"></div></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <input class="search" id="promo-search" placeholder="🔍 Cari produk / brand..." oninput="renderPromoTable()" style="flex:1;min-width:160px">
+        <select class="filt" id="promo-filter" onchange="renderPromoTable()">
+          <option value="">Semua produk</option>
+          <option value="promo">🔥 Yang lagi promo</option>
+        </select>
+      </div>
+      <div class="tbl-wrap">
+        <table id="tbl-promo"><thead><tr>
+          <th>Produk</th><th>Modal</th>
+          <th>Normal Konsi</th><th>Promo Konsi</th>
+          <th>Normal BP</th><th>Promo BP</th>
+        </tr></thead>
+        <tbody id="tb-promo"><tr><td colspan="6"><div class="empty"><div class="spinner"></div></div></td></tr></tbody>
         </table>
       </div>
     </div>
@@ -3643,7 +3717,7 @@ function ftab(id, btn) {
   const addPay=document.getElementById('btn-add-payment'); if(addPay) addPay.style.display=id==='f-pay'?'':'none';
 }
 function gtab(id, btn) {
-  ['g-out','g-del','g-catalog','g-batch','g-kpi','g-margin','g-pricelist'].forEach(t => { const el=document.getElementById(t); if(el) el.style.display=t===id?'block':'none'; });
+  ['g-out','g-del','g-catalog','g-batch','g-kpi','g-margin','g-pricelist','g-promo'].forEach(t => { const el=document.getElementById(t); if(el) el.style.display=t===id?'block':'none'; });
   document.querySelectorAll('#page-gudang .ptab').forEach(t=>t.classList.remove('active'));
   btn.classList.add('active');
   const addDel=document.getElementById('btn-add-del'); if(addDel) addDel.style.display=id==='g-del'?'':'none';
@@ -12764,6 +12838,149 @@ async function broadcastPL(ch){
   if(cErr){ showToast('⚠️ Udah masuk antrian, status belum kebaca','info'); return; }
   if(!chk || !chk.ok){ showToast('❌ '+(chk?.error||'Broadcast gagal'),'error'); return; }
   showToast('✅ Broadcast '+label+' terkirim ke '+(chk.sent_count||data.total)+' customer! 🎉');
+}
+
+// ============ PROMO / CLEARANCE ============
+let promoProducts = [];
+let promoMeta = { floor_pct:5, round:500 };
+function promoPageUrl(ch){
+  const path = window.location.pathname.replace(/[^/]*$/,'');
+  return window.location.origin + path + 'promo.html?ch=' + (ch==='bp'?'bp':'konsi');
+}
+function _promoFloor(hpp){
+  const r = plRound||500, fp = parseFloat(promoMeta.floor_pct);
+  const f = isNaN(fp)?5:fp;
+  if(!hpp || hpp<=0) return 0;
+  return Math.ceil(hpp*(1+f/100)/r)*r;
+}
+function _renderPromoFloorInfo(){
+  const el = document.getElementById('promo-floor-info'); if(!el) return;
+  const fp = parseFloat(document.getElementById('promo-floor').value);
+  el.innerHTML = 'Lantai untung: <b style="color:var(--teal-light)">'+(isNaN(fp)?5:fp)+'%</b> di atas modal';
+}
+async function loadPromoTab(){
+  try{
+    const { data: s } = await sb.rpc('get_pl_settings');
+    if(s){ plRound = parseFloat(s.round)||500; plDefaults = { konsi:parseFloat(s.konsi)||50, bp:parseFloat(s.bp)||13 }; }
+    const { data: m } = await sb.rpc('get_promo_meta');
+    if(m){
+      promoMeta = m;
+      document.getElementById('promo-title').value = m.title||'';
+      document.getElementById('promo-until').value = m.until||'';
+      document.getElementById('promo-floor').value = (m.floor_pct!=null?m.floor_pct:5);
+      document.getElementById('promo-konsi-count').textContent = (m.n_konsi_cust||0)+' customer WA · '+(m.n_konsi||0)+' produk promo';
+      document.getElementById('promo-bp-count').textContent = (m.n_bp_cust||0)+' customer WA · '+(m.n_bp||0)+' produk promo';
+      _renderPromoFloorInfo();
+    }
+  }catch(e){ console.warn('promo load', e); }
+  const { data, error } = await sb.from('products').select('id,nama,brand,kategori,hpp,mk_konsi,mk_bp,promo_konsi,promo_bp,status').eq('status','Aktif').order('brand').order('nama');
+  if(error){ showToast(error.message,'error'); return; }
+  promoProducts = data || [];
+  renderPromoTable();
+}
+function _promoRowCalc(id){
+  const p = promoProducts.find(x=>x.id===id); if(!p) return;
+  const pk = parseInt(String((document.getElementById('promo-k-'+id)||{}).value||'').replace(/[^0-9]/g,''));
+  const pb = parseInt(String((document.getElementById('promo-b-'+id)||{}).value||'').replace(/[^0-9]/g,''));
+  const nk = plPriceP(p.hpp||0, (p.mk_konsi??null), plDefaults.konsi);
+  const nb = plPriceP(p.hpp||0, (p.mk_bp??null), plDefaults.bp);
+  const set=(eid,txt)=>{ const el=document.getElementById(eid); if(el) el.textContent=txt; };
+  set('promo-kh-'+id, (!isNaN(pk)&&pk>0) ? ('hemat '+fmt(Math.max(nk-pk,0))) : '');
+  set('promo-bh-'+id, (!isNaN(pb)&&pb>0) ? ('hemat '+fmt(Math.max(nb-pb,0))) : '');
+}
+function renderPromoTable(){
+  const q = (document.getElementById('promo-search').value||'').toLowerCase().trim();
+  const filt = document.getElementById('promo-filter').value;
+  let rows = promoProducts;
+  if(filt==='promo') rows = rows.filter(p => p.promo_konsi!=null || p.promo_bp!=null);
+  if(q) rows = rows.filter(p => (p.nama+' '+(p.brand||'')).toLowerCase().includes(q));
+  document.getElementById('promo-count').textContent = rows.length + ' produk';
+  const tb = document.getElementById('tb-promo');
+  if(!rows.length){ tb.innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-txt">Ga ada produk</div></div></td></tr>'; return; }
+  const inS='width:104px;padding:5px 7px;border:1px solid var(--hairline);border-radius:6px;background:var(--surface-1);color:var(--text)';
+  const subS='font-size:10px;color:var(--teal-light);font-weight:600;margin-top:2px;min-height:12px';
+  tb.innerHTML = rows.map(p=>{
+    const noHpp = !p.hpp || p.hpp<=0;
+    if(noHpp){
+      return '<tr style="background:rgba(201,154,46,.10)"><td><div style="font-size:10px;color:var(--text-muted)">'+(p.brand||'-')+'</div><div class="fw6">'+(p.nama||'')+'</div></td>'+
+        '<td colspan="5" style="font-size:12px;color:var(--gold)">⚠️ Isi HPP (modal) dulu di tab Pricelist</td></tr>';
+    }
+    const nk = plPriceP(p.hpp, (p.mk_konsi??null), plDefaults.konsi);
+    const nb = plPriceP(p.hpp, (p.mk_bp??null), plDefaults.bp);
+    const floor = _promoFloor(p.hpp);
+    const cell = (which,norm,pv)=>{
+      const inId='promo-'+which+'-'+p.id;
+      const hId='promo-'+which+'h-'+p.id;
+      return '<td style="font-size:12px;color:var(--text-muted)">'+fmt(norm)+'</td>'+
+        '<td><input id="'+inId+'" type="text" inputmode="numeric" value="'+(pv!=null?plDot(pv):'')+'" oninput="_promoRowCalc('+p.id+')" onchange="savePromoPrice('+p.id+')" placeholder="≥ '+plDot(floor)+'" style="'+inS+'">'+
+        '<div style="'+subS+'" id="'+hId+'">'+(pv!=null?('hemat '+fmt(Math.max(norm-pv,0))):'')+'</div></td>';
+    };
+    return '<tr><td><div style="font-size:10px;color:var(--text-muted)">'+(p.brand||'-')+'</div><div class="fw6">'+(p.nama||'')+'</div></td>'+
+      '<td class="fw6">'+fmt(p.hpp)+'</td>'+
+      cell('k',nk,p.promo_konsi)+cell('b',nb,p.promo_bp)+'</tr>';
+  }).join('');
+}
+async function savePromoPrice(id){
+  const pk = String((document.getElementById('promo-k-'+id)||{}).value||'').replace(/[^0-9]/g,'');
+  const pb = String((document.getElementById('promo-b-'+id)||{}).value||'').replace(/[^0-9]/g,'');
+  const konsi = pk==='' ? null : parseInt(pk);
+  const bp = pb==='' ? null : parseInt(pb);
+  const { data, error } = await sb.rpc('set_product_promo', { p_id:id, p_konsi:konsi, p_bp:bp });
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan promo'),'error'); return; }
+  const p = promoProducts.find(x=>x.id===id); if(p){ p.promo_konsi = (data.promo_konsi!=null?data.promo_konsi:null); p.promo_bp = (data.promo_bp!=null?data.promo_bp:null); }
+  const ik=document.getElementById('promo-k-'+id), ib=document.getElementById('promo-b-'+id);
+  if(ik) ik.value = (data.promo_konsi!=null)?plDot(data.promo_konsi):'';
+  if(ib) ib.value = (data.promo_bp!=null)?plDot(data.promo_bp):'';
+  _promoRowCalc(id);
+  showToast('✅ Promo tersimpan');
+}
+async function savePromoMeta(){
+  const title = document.getElementById('promo-title').value.trim();
+  const until = document.getElementById('promo-until').value;
+  const floor = parseFloat(document.getElementById('promo-floor').value);
+  const { data, error } = await sb.rpc('set_promo_meta', { p_title:title, p_until:until, p_floor:isNaN(floor)?null:floor, p_note:'' });
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan'),'error'); return; }
+  await loadPromoTab();
+  showToast('✅ Pengaturan promo tersimpan');
+}
+async function resetPromo(){
+  if(!confirm('Hapus SEMUA harga promo? Barang balik ke harga normal, promo berhenti.')) return;
+  const { data, error } = await sb.rpc('reset_promo');
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal'),'error'); return; }
+  await loadPromoTab();
+  showToast('✅ Semua promo direset ('+(data.cleared||0)+' produk)');
+}
+function openPromoPage(ch){ window.open(promoPageUrl(ch),'_blank'); }
+function copyPromoLink(ch){
+  const url = promoPageUrl(ch);
+  (navigator.clipboard?.writeText(url) || Promise.reject()).then(()=>showToast('🔗 Link flyer '+(ch==='bp'?'Beli Putus':'Konsi')+' tercopy')).catch(()=>prompt('Copy link:',url));
+}
+async function testBroadcastPromo(ch){
+  const num = (document.getElementById('promo-test-num').value||'').trim();
+  if(!num){ showToast('Isi nomor test dulu','error'); return; }
+  const label = ch==='bp'?'Beli Putus':'Konsi';
+  showToast('📡 Kirim test promo '+label+' ke '+num+'...','info');
+  const link = promoPageUrl(ch);
+  const { data, error } = await sb.rpc('test_broadcast_promo', { p_channel:ch, p_link:link, p_number:num });
+  if(error){ showToast('❌ '+error.message,'error'); return; }
+  if(!data || !data.ok){ showToast('❌ '+(data?.error||'Gagal kirim test'),'error'); return; }
+  const { data: chk } = await sb.rpc('check_broadcast_result', { p_req_id:data.req_id });
+  if(chk && chk.ok){ showToast('✅ Test promo '+label+' terkirim! Cek WA lu 📱'); }
+  else { showToast('⚠️ '+(chk?.error||'Masuk antrian, cek WA lu')); }
+}
+async function broadcastPromo(ch){
+  const label = ch==='bp'?'Beli Putus':'Konsinyasi';
+  if(!confirm('Broadcast PROMO ke SEMUA customer '+label+' via WhatsApp?\n\nTiap customer dapet 1 pesan (makan kuota Fonnte).')) return;
+  showToast('📡 Mengirim broadcast promo '+label+'...','info');
+  const link = promoPageUrl(ch);
+  const { data, error } = await sb.rpc('broadcast_promo', { p_channel:ch, p_link:link });
+  if(error){ showToast('❌ '+error.message,'error'); return; }
+  if(!data || !data.ok){ showToast('❌ '+(data?.error||'Gagal broadcast'),'error'); return; }
+  showToast('⏳ Nunggu konfirmasi WhatsApp... ('+data.total+' customer)','info');
+  const { data: chk, error: cErr } = await sb.rpc('check_broadcast_result', { p_req_id:data.req_id });
+  if(cErr){ showToast('⚠️ Udah masuk antrian, status belum kebaca','info'); return; }
+  if(!chk || !chk.ok){ showToast('❌ '+(chk?.error||'Broadcast gagal'),'error'); return; }
+  showToast('✅ Broadcast promo '+label+' terkirim ke '+(chk.sent_count||data.total)+' customer! 🎉');
 }
 
 async function loadMargin() {
