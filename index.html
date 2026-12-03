@@ -1755,6 +1755,14 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
           <input id="promo-until" type="date" class="search" style="width:160px"></div>
         <div><label style="font-size:11px;color:var(--text-muted)">Lantai untung (%)</label><br>
           <input id="promo-floor" type="number" class="search" style="width:90px" value="5" oninput="_renderPromoFloorInfo()"></div>
+        <div><label style="font-size:11px;color:var(--text-muted)">Tema flyer</label><br>
+          <select id="promo-theme" class="filt" style="width:160px">
+            <option value="default">⚡ Default Findest</option>
+            <option value="merdeka">🇮🇩 Merdeka (HUT RI)</option>
+            <option value="newyear">🎆 Tahun Baru</option>
+            <option value="ramadan">🌙 Ramadan</option>
+            <option value="clearance">💥 Cuci Gudang</option>
+          </select></div>
         <button class="btn btn-ghost" onclick="savePromoMeta()">💾 Simpan</button>
         <button class="btn btn-ghost" onclick="resetPromo()" style="color:var(--red)">🗑️ Reset semua promo</button>
         <div id="promo-floor-info" style="font-size:11px;color:var(--text-muted);margin-left:auto;align-self:center"></div>
@@ -12868,6 +12876,7 @@ async function loadPromoTab(){
       document.getElementById('promo-title').value = m.title||'';
       document.getElementById('promo-until').value = m.until||'';
       document.getElementById('promo-floor').value = (m.floor_pct!=null?m.floor_pct:5);
+      document.getElementById('promo-theme').value = m.theme || 'default';
       document.getElementById('promo-konsi-count').textContent = (m.n_konsi_cust||0)+' customer WA · '+(m.n_konsi||0)+' produk promo';
       document.getElementById('promo-bp-count').textContent = (m.n_bp_cust||0)+' customer WA · '+(m.n_bp||0)+' produk promo';
       _renderPromoFloorInfo();
@@ -12938,7 +12947,8 @@ async function savePromoMeta(){
   const title = document.getElementById('promo-title').value.trim();
   const until = document.getElementById('promo-until').value;
   const floor = parseFloat(document.getElementById('promo-floor').value);
-  const { data, error } = await sb.rpc('set_promo_meta', { p_title:title, p_until:until, p_floor:isNaN(floor)?null:floor, p_note:'' });
+  const theme = document.getElementById('promo-theme').value||'default';
+  const { data, error } = await sb.rpc('set_promo_meta', { p_title:title, p_until:until, p_floor:isNaN(floor)?null:floor, p_note:'', p_theme:theme });
   if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan'),'error'); return; }
   await loadPromoTab();
   showToast('✅ Pengaturan promo tersimpan');

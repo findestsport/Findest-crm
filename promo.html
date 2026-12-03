@@ -1,121 +1,157 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="default">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Promo — Findest Sport</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800&display=swap">
 <style>
   :root{
-    --teal:#0e7c6b; --teal-d:#0a5d50; --gold:#c6952f; --promo:#d92d20; --save:#0a8a4a;
-    --ink:#13201e; --muted:#6b7a77; --line:#e6ece9; --bg:#f4f7f5; --card:#ffffff;
+    --ban1:#0e7c6b; --ban2:#0a5d50; --onban:#ffffff; --accent:#f0b429; --accent2:#ffe08a;
+    --promo:#d92d20; --save:#0a8a4a;
+    --ink:#13201e; --muted:#6b7a77; --line:#e6ece9; --bg:#eef2f0; --card:#ffffff;
+    --pat:rgba(255,255,255,.07);
+    --f-disp:'Archivo Black',system-ui,sans-serif; --f-body:'Inter',system-ui,-apple-system,sans-serif;
   }
+  [data-theme="merdeka"]{ --ban1:#e01f1f; --ban2:#9e1414; --accent:#ffffff; --accent2:#ffd21e; --promo:#b31217; --pat:rgba(255,255,255,.12); }
+  [data-theme="newyear"]{ --ban1:#1a2b6b; --ban2:#0a1230; --accent:#f5c542; --accent2:#ffe9a8; --promo:#e23b3b; --pat:rgba(245,197,66,.14); }
+  [data-theme="ramadan"]{ --ban1:#0f5132; --ban2:#0a3a24; --onban:#fff7e6; --accent:#e3b23c; --accent2:#f6dd9a; --promo:#d64545; --pat:rgba(227,178,60,.12); }
+  [data-theme="clearance"]{ --ban1:#d11414; --ban2:#161616; --accent:#ffd21e; --accent2:#fff07a; --promo:#111111; --pat:rgba(255,210,30,.14); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-       background:var(--bg);color:var(--ink);line-height:1.4}
-  .wrap{max-width:760px;margin:0 auto;padding:0 14px 60px}
-  header{position:sticky;top:0;z-index:20;background:var(--teal);color:#fff;
-         margin:0 -14px;padding:14px 16px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-  .hdr-logo{width:160px;max-width:60vw;height:auto;background:#fff;padding:7px 10px;border-radius:10px;display:block}
-  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
-        padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
-  .chip.promo{background:var(--promo);border-color:var(--promo);color:#fff}
-  .toolbar{display:flex;gap:8px;margin-top:10px;align-items:center}
-  .search{position:relative;flex:1}
-  .search input{width:100%;padding:10px 12px 10px 36px;border:none;border-radius:10px;font-size:14px;outline:none;background:#fff;color:var(--ink)}
-  .search svg{position:absolute;left:11px;top:11px;opacity:.5}
-  .pdfbtn{background:var(--gold);color:#201700;border:none;border-radius:10px;padding:0 13px;height:40px;
-          font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
-  .hero{margin:14px 0 4px;text-align:center}
-  .hero .big{font-size:22px;font-weight:900;letter-spacing:.3px;color:var(--promo);display:flex;align-items:center;justify-content:center;gap:8px}
-  .hero .sub{font-size:13px;color:var(--muted);margin-top:3px}
-  .hero .sub b{color:var(--gold)}
-  .note{font-size:11px;color:var(--muted);text-align:center;margin:10px 0 4px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin-top:12px}
-  .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
-  .pc-badge{position:absolute;top:8px;left:8px;background:var(--promo);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;letter-spacing:.3px;z-index:2}
+  body{margin:0;font-family:var(--f-body);background:var(--bg);color:var(--ink);line-height:1.4}
+  .wrap{max-width:820px;margin:0 auto;padding:0 0 60px}
+
+  /* ===== utility bar (layar) ===== */
+  .ubar{position:sticky;top:0;z-index:30;background:var(--ban2);display:flex;gap:8px;align-items:center;
+        padding:9px 12px}
+  .ubar .ulogo{height:30px;background:#fff;border-radius:7px;padding:3px 7px}
+  .ubar .search{position:relative;flex:1}
+  .ubar .search input{width:100%;padding:9px 12px 9px 34px;border:none;border-radius:9px;font-size:14px;outline:none;background:#fff;color:var(--ink)}
+  .ubar .search svg{position:absolute;left:10px;top:10px;opacity:.5}
+  .pdfbtn{background:var(--accent);color:#1a1200;border:none;border-radius:9px;padding:0 13px;height:38px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+
+  /* ===== POSTER HERO ===== */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--ban1),var(--ban2));color:var(--onban);
+        padding:26px 20px 30px;text-align:center}
+  .hero .pat{position:absolute;inset:0;pointer-events:none;
+       background-image:radial-gradient(var(--pat) 1.6px, transparent 1.6px);background-size:16px 16px;opacity:.8}
+  [data-theme="merdeka"] .hero .pat,[data-theme="clearance"] .hero .pat{
+       background-image:repeating-linear-gradient(-45deg,var(--pat) 0 14px,transparent 14px 28px)}
+  .hero .ray{position:absolute;left:50%;top:-30%;width:150%;height:150%;transform:translateX(-50%);pointer-events:none;
+       background:radial-gradient(circle at 50% 30%, rgba(255,255,255,.18), transparent 55%)}
+  .hero-logo{height:52px;background:#fff;border-radius:11px;padding:6px 12px;margin:0 auto 14px;display:inline-block;position:relative;z-index:2}
+  .hero-eyebrow{position:relative;z-index:2;font-weight:800;font-size:12px;letter-spacing:.28em;text-transform:uppercase;opacity:.9}
+  .hero-title{position:relative;z-index:2;font-family:var(--f-disp);font-size:clamp(30px,8vw,56px);line-height:.98;
+       margin:8px 12px 0;text-shadow:0 3px 14px rgba(0,0,0,.25);text-transform:uppercase}
+  .hero-title .em{color:var(--accent2)}
+  .hero-until{position:relative;z-index:2;display:inline-flex;align-items:center;gap:7px;margin-top:14px;
+       background:var(--accent);color:#1a1200;font-weight:800;font-size:13px;padding:6px 15px;border-radius:30px;
+       box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .hero-sub{position:relative;z-index:2;font-size:12.5px;opacity:.9;margin-top:10px}
+  .burst{position:absolute;right:14px;top:14px;z-index:3;width:92px;height:92px;display:flex;flex-direction:column;
+       align-items:center;justify-content:center;color:#1a1200;background:var(--accent2);border-radius:50%;
+       transform:rotate(-12deg);box-shadow:0 6px 16px rgba(0,0,0,.25);text-align:center;line-height:1.05}
+  .burst::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2.5px dashed var(--accent);opacity:.9}
+  .burst .b1{font-size:9px;font-weight:800;letter-spacing:.04em}
+  .burst .b2{font-family:var(--f-disp);font-size:23px}
+  .burst .b3{font-size:9px;font-weight:800}
+  /* motif SVG */
+  .motif{position:absolute;pointer-events:none;z-index:1;opacity:.9;display:none}
+  [data-theme="merdeka"] .m-star,[data-theme="newyear"] .m-star{display:block}
+  [data-theme="ramadan"] .m-moon{display:block}
+  [data-theme="clearance"] .m-bolt{display:block}
+  .m-star.s1{left:16px;top:20px;width:26px} .m-star.s2{left:40px;top:74px;width:16px} .m-star.s3{right:120px;top:30px;width:18px}
+  .m-moon{left:18px;top:24px;width:46px} .m-bolt{left:14px;bottom:14px;width:40px}
+
+  /* ===== grid ===== */
+  .stripbar{background:var(--ban2);color:var(--onban);text-align:center;font-weight:800;font-size:12px;
+       letter-spacing:.12em;text-transform:uppercase;padding:7px 10px}
+  .content{padding:14px 14px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:12px}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 2px 10px rgba(16,24,40,.06)}
+  .pc-disc{position:absolute;top:9px;right:9px;z-index:3;background:var(--promo);color:#fff;font-family:var(--f-disp);
+       font-size:14px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+       transform:rotate(8deg);box-shadow:0 3px 9px rgba(0,0,0,.22)}
+  [data-theme="clearance"] .pc-disc{color:var(--accent)}
   .pc-img{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .pc-img img{width:100%;height:100%;object-fit:contain}
-  .pc-emoji{font-size:40px}
-  .pc-body{padding:10px 11px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
-  .pc-nm{font-size:13px;font-weight:700;line-height:1.25}
+  .pc-emoji{font-size:42px}
+  .pc-body{padding:10px 12px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
+  .pc-nm{font-size:13px;font-weight:800;line-height:1.25}
   .pc-br{font-size:10.5px;color:var(--muted)}
-  .pc-prices{margin-top:auto;padding-top:6px}
+  .pc-prices{margin-top:auto;padding-top:7px}
   .pc-normal{font-size:12px;color:var(--muted);text-decoration:line-through}
-  .pc-promo{font-size:17px;font-weight:900;color:var(--promo);line-height:1.1}
-  .pc-hemat{display:inline-block;margin-top:4px;background:#e7f6ee;color:var(--save);font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:20px}
+  .pc-promo{font-size:19px;font-weight:800;color:var(--promo);line-height:1.05;font-family:var(--f-body)}
+  [data-theme="clearance"] .pc-promo{color:#111}
+  .pc-hemat{display:inline-block;margin-top:5px;background:var(--accent);color:#1a1200;font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:20px}
   .empty{text-align:center;color:var(--muted);padding:46px 10px;font-size:14px}
-  footer{text-align:center;color:var(--muted);font-size:11px;margin-top:26px;line-height:1.6}
-  .skel{height:210px;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:14px}
+  .cta{text-align:center;margin:22px 14px 0;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--ban1),var(--ban2));color:var(--onban)}
+  .cta .big{font-family:var(--f-disp);font-size:18px}
+  .cta .sm{font-size:12px;opacity:.9;margin-top:4px}
+  footer{text-align:center;color:var(--muted);font-size:11px;margin-top:18px}
+  .skel{height:216px;background:linear-gradient(90deg,#e4e8e6,#f1f4f2,#e4e8e6);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:15px}
   @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
-  .print-head{display:none}
+
   @media (prefers-color-scheme:dark){
-    :root{--ink:#e8eeec;--muted:#93a39f;--line:#223029;--bg:#0d1512;--card:#141e1a}
-    .search input{background:#1b2723;color:#e8eeec}
+    :root{--ink:#e8eeec;--muted:#93a39f;--line:#243029;--bg:#0c1512;--card:#141e1a}
+    .ubar .search input{background:#1b2723;color:#e8eeec}
     .pc-img{background:#f3f4f6}
-    .pc-hemat{background:#123; color:#45d98a}
   }
-  /* ============ CETAK / FLYER A4 ============ */
+  /* ===== CETAK / FLYER A4 ===== */
   @media print{
-    @page{ size:A4; margin:11mm 10mm; }
+    @page{ size:A4; margin:9mm; }
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    body{background:#fff;color:#13201e}
-    .wrap{max-width:none;margin:0;padding:0}
-    header,.toolbar,.note,.hero,footer,.skel,.search{display:none !important}
-    .print-head{display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--promo);padding-bottom:9px;margin-bottom:12px}
-    .print-head img{width:180px;height:auto}
-    .print-head .ph-t{flex:1;text-align:right}
-    .print-head .ph-t .t1{font-size:26px;font-weight:900;color:var(--promo);line-height:1;letter-spacing:.5px}
-    .print-head .ph-t .t2{font-size:12px;color:#3a4844;margin-top:4px;font-weight:700}
-    .grid{grid-template-columns:repeat(3,1fr);gap:9px;margin:0}
-    .pcard{border:1px solid #e3e9e6;border-radius:9px;break-inside:avoid}
-    .pc-img{aspect-ratio:1/1}
-    .pc-promo{color:var(--promo) !important}
-    .pc-hemat{background:#e7f6ee !important;color:var(--save) !important}
-    .pf-foot{display:block !important;text-align:center;margin-top:12px;padding-top:8px;border-top:1px solid #e3e9e6;font-size:10px;color:#5a6b67}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .ubar,.skel,footer{display:none !important}
+    .hero{padding:20px 18px 22px;break-inside:avoid}
+    .content{padding:12px 0 0}
+    .grid{grid-template-columns:repeat(3,1fr);gap:8px}
+    .pcard{break-inside:avoid;box-shadow:none}
+    .cta{break-inside:avoid;margin:12px 0 0}
   }
-  .pf-foot{display:none}
 </style>
 </head>
 <body>
-
 <div class="wrap">
-  <header>
-    <img src="logo-findest.png" alt="Findest Sport" class="hdr-logo">
-    <div class="meta">
-      <span class="chip promo">🔥 PROMO</span>
-      <span class="chip" id="chChannel">—</span>
-      <span class="chip" id="chUntil">—</span>
-      <span class="chip" id="chCount">—</span>
+  <div class="ubar">
+    <img src="logo-findest.png" alt="Findest" class="ulogo">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="q" type="search" placeholder="Cari produk / brand…" autocomplete="off">
     </div>
-    <div class="toolbar">
-      <div class="search">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
-        <input id="q" type="search" placeholder="Cari produk / brand…" autocomplete="off">
-      </div>
-      <button class="pdfbtn" onclick="window.print()">🖨️ Print Flyer</button>
-    </div>
+    <button class="pdfbtn" onclick="window.print()">🖨️ Print</button>
+  </div>
+
+  <header class="hero">
+    <div class="ray"></div>
+    <div class="pat"></div>
+    <svg class="motif m-star s1" viewBox="0 0 24 24" fill="var(--accent)"><path d="M12 2l2.9 6.3L22 9.2l-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 7.1-.9z"/></svg>
+    <svg class="motif m-star s2" viewBox="0 0 24 24" fill="var(--accent2)"><path d="M12 2l2.9 6.3L22 9.2l-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 7.1-.9z"/></svg>
+    <svg class="motif m-star s3" viewBox="0 0 24 24" fill="var(--accent2)"><path d="M12 2l2.9 6.3L22 9.2l-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 7.1-.9z"/></svg>
+    <svg class="motif m-moon" viewBox="0 0 24 24" fill="var(--accent)"><path d="M20 14.5A8.5 8.5 0 019.5 4a7 7 0 100 16 8.5 8.5 0 0010.5-5.5z"/></svg>
+    <svg class="motif m-bolt" viewBox="0 0 24 24" fill="var(--accent)"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>
+    <div class="burst" id="burst" style="display:none"><span class="b1">DISKON</span><span class="b2" id="burst-pct">—</span><span class="b3">s/d</span></div>
+
+    <img src="logo-findest.png" alt="Findest Sport" class="hero-logo">
+    <div class="hero-eyebrow">Findest Sport</div>
+    <h1 class="hero-title" id="h-title">PROMO</h1>
+    <div class="hero-until" id="h-until" style="display:none">🗓️ <span id="h-until-txt"></span></div>
+    <div class="hero-sub" id="h-sub">Harga spesial — stok terbatas!</div>
   </header>
 
-  <!-- Header khusus cetak (flyer) -->
-  <div class="print-head">
-    <img src="logo-findest.png" alt="Findest Sport">
-    <div class="ph-t"><div class="t1" id="pf-title">🔥 PROMO SPESIAL</div><div class="t2" id="pf-until">&nbsp;</div></div>
+  <div class="stripbar" id="stripbar">🔥 PROMO SPESIAL · SEGMEN —</div>
+
+  <div class="content">
+    <div id="list" class="grid">
+      <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </div>
+    <div class="cta" id="cta" style="display:none">
+      <div class="big">PESAN SEKARANG 📲</div>
+      <div class="sm">Hubungi kami via WhatsApp · Selama persediaan masih ada</div>
+    </div>
+    <footer>Findest Sport • Promo resmi</footer>
   </div>
-
-  <div class="hero">
-    <div class="big">🔥 <span id="h-title">Promo</span></div>
-    <div class="sub" id="h-until"></div>
-  </div>
-
-  <div class="note">💡 Selama persediaan masih ada. Hubungi kami untuk pemesanan.</div>
-
-  <div id="list" class="grid">
-    <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
-  </div>
-
-  <div class="pf-foot" id="pf-foot">Findest Sport · Stok terbatas, selama persediaan masih ada · Hubungi kami untuk pemesanan</div>
-  <footer>Findest Sport • Promo resmi</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -124,10 +160,11 @@ const SB = supabase.createClient(
   'https://wuejoxgbtvmlrriwlofk.supabase.co',
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1ZWpveGdidHZtbHJyaXdsb2ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyNjY1NTQsImV4cCI6MjA5Mjg0MjU1NH0.nq0xlsuXeJNXtb8SisPQ3Ml5fXNy2vguVRJ8pNFGai0'
 );
-
 const params = new URLSearchParams(location.search);
 let channel = (params.get('ch') || 'konsi').toLowerCase();
 channel = ['bp','beliputus','beli_putus','beli-putus'].includes(channel) ? 'bp' : 'konsi';
+const themeParam = (params.get('theme')||'').toLowerCase();
+const VALID_THEMES = ['default','merdeka','newyear','ramadan','clearance'];
 
 const rp = n => 'Rp ' + (n||0).toLocaleString('id-ID');
 const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -138,7 +175,6 @@ function convFoto(url){
   if(m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400';
   return url;
 }
-
 let ALL = [];
 
 async function load(){
@@ -146,21 +182,31 @@ async function load(){
     SB.rpc('get_promo_meta'),
     SB.rpc('get_promo', { p_channel: channel })
   ]);
+  const theme = VALID_THEMES.includes(themeParam) ? themeParam : ((meta && VALID_THEMES.includes(meta.theme)) ? meta.theme : 'default');
+  document.documentElement.setAttribute('data-theme', theme);
+
   if(error){ document.getElementById('list').className=''; document.getElementById('list').innerHTML = '<div class="empty">Gagal memuat promo. Coba refresh ya.</div>'; return; }
 
   const chLabel = channel==='bp' ? 'Beli Putus' : 'Konsinyasi';
   const title = (meta && meta.title) || 'Promo Spesial';
   const untilTxt = meta && meta.until_txt;
 
-  document.getElementById('chChannel').textContent = chLabel;
-  document.getElementById('chUntil').textContent = untilTxt ? ('s/d ' + untilTxt) : 'Berlaku sekarang';
-  document.getElementById('chCount').textContent = (rows ? rows.length : 0) + ' item';
-  document.getElementById('h-title').textContent = title;
-  document.getElementById('pf-title').textContent = '🔥 ' + title.toUpperCase();
-  document.getElementById('h-until').innerHTML = untilTxt ? ('Berlaku s/d <b>' + esc(untilTxt) + '</b>') : '';
-  document.getElementById('pf-until').textContent = untilTxt ? ('Berlaku s/d ' + untilTxt + '  ·  Segmen ' + chLabel) : ('Segmen ' + chLabel);
+  document.getElementById('h-title').textContent = title.toUpperCase();
+  document.getElementById('stripbar').textContent = '🔥 PROMO SPESIAL · SEGMEN ' + chLabel.toUpperCase();
+  if(untilTxt){
+    document.getElementById('h-until').style.display = 'inline-flex';
+    document.getElementById('h-until-txt').textContent = 'Berlaku s/d ' + untilTxt;
+  }
 
   ALL = rows || [];
+  // diskon tertinggi buat burst
+  let maxPct = 0;
+  ALL.forEach(r => { if(r.harga_normal>0){ const p = Math.round((r.harga_normal-r.harga_promo)/r.harga_normal*100); if(p>maxPct) maxPct=p; } });
+  if(maxPct > 0){
+    document.getElementById('burst').style.display = 'flex';
+    document.getElementById('burst-pct').textContent = maxPct + '%';
+    document.getElementById('h-sub').textContent = 'Hemat sampai ' + maxPct + '% — stok terbatas!';
+  }
   render('');
 }
 
@@ -169,6 +215,7 @@ function render(filter){
   const rows = f ? ALL.filter(r => (r.nama+' '+(r.brand||'')).toLowerCase().includes(f)) : ALL;
   const list = document.getElementById('list');
   list.className = 'grid';
+  document.getElementById('cta').style.display = rows.length ? 'block' : 'none';
   if(!rows.length){
     list.className='';
     list.innerHTML = '<div class="empty">Belum ada promo aktif saat ini. 🙏</div>';
@@ -177,10 +224,12 @@ function render(filter){
   list.innerHTML = rows.map(r => {
     const foto = convFoto(r.foto_url);
     const em = EM[r.brand] || '📦';
+    const pct = r.harga_normal>0 ? Math.round((r.harga_normal-r.harga_promo)/r.harga_normal*100) : 0;
     const img = foto
       ? '<img loading="lazy" src="'+esc(foto)+'" alt="'+esc(r.nama)+'" onerror="this.parentNode.innerHTML=\'<span class=pc-emoji>'+em+'</span>\'">'
       : '<span class="pc-emoji">'+em+'</span>';
-    return '<div class="pcard"><div class="pc-badge">PROMO</div>'+
+    return '<div class="pcard">'+
+      (pct>0 ? '<div class="pc-disc">-'+pct+'%</div>' : '')+
       '<div class="pc-img">'+img+'</div>'+
       '<div class="pc-body">'+
         '<div class="pc-nm">'+esc(r.nama)+'</div>'+
@@ -196,7 +245,6 @@ function render(filter){
 
 let t;
 document.getElementById('q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => render(e.target.value), 120); });
-
 load();
 </script>
 </body>
