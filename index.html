@@ -1822,6 +1822,14 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
         </table>
       </div>
     </div>
+
+    <!-- BUNDLING -->
+    <div class="card" style="margin-top:14px">
+      <div class="card-h"><div><div class="card-title">🎁 Bundling / Paket</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Combo Clearance · Tebus Murah · Beli X Gratis Y · Paket Hemat. Dijaga lantai untung per-paket &amp; harus lebih murah dari normal.</div></div>
+        <button class="btn btn-primary" onclick="openBundleModal(null)">+ Buat Bundle</button></div>
+      <div id="bnd-list"><div class="empty"><div class="empty-txt">Belum ada bundle</div></div></div>
+    </div>
   </div>
 
   <!-- BATCH (merged dari page-batch) -->
@@ -12886,6 +12894,7 @@ async function loadPromoTab(){
   if(error){ showToast(error.message,'error'); return; }
   promoProducts = data || [];
   renderPromoTable();
+  loadBundles();
 }
 function _promoRowCalc(id){
   const p = promoProducts.find(x=>x.id===id); if(!p) return;
@@ -12991,6 +13000,129 @@ async function broadcastPromo(ch){
   if(cErr){ showToast('⚠️ Udah masuk antrian, status belum kebaca','info'); return; }
   if(!chk || !chk.ok){ showToast('❌ '+(chk?.error||'Broadcast gagal'),'error'); return; }
   showToast('✅ Broadcast promo '+label+' terkirim ke '+(chk.sent_count||data.total)+' customer! 🎉');
+}
+
+// ============ BUNDLING ============
+let bundleItems = [];
+let bundlesCache = [];
+function _bndNorm(it, ch){ return plPriceP(it.hpp||0, (ch==='konsi'?(it.mk_konsi??null):(it.mk_bp??null)), (ch==='konsi'?plDefaults.konsi:plDefaults.bp)); }
+function _bndCalc(){
+  const ch = document.getElementById('bnd-channel').value;
+  let modal=0, normal=0;
+  bundleItems.forEach(it=>{ const q=Math.max(parseInt(it.qty)||1,1); modal+=(it.hpp||0)*q; normal+=_bndNorm(it,ch)*q; });
+  const fp = parseFloat(promoMeta.floor_pct); const f=isNaN(fp)?5:fp;
+  const floor = modal>0?Math.ceil(modal*(1+f/100)):0;
+  const harga = parseInt(String((document.getElementById('bnd-harga')||{}).value||'').replace(/[^0-9]/g,''))||0;
+  const hemat = normal - harga;
+  let warn='';
+  if(harga>0 && harga<floor) warn=' · <b style="color:var(--red)">⚠️ di bawah lantai untung!</b>';
+  else if(harga>0 && harga>=normal) warn=' · <b style="color:var(--red)">⚠️ gak ada hematnya!</b>';
+  document.getElementById('bnd-summary').innerHTML =
+    'Total normal: <b>'+fmt(normal)+'</b> · Modal: '+fmt(modal)+' · Lantai untung: <b style="color:var(--teal-light)">'+fmt(floor)+'</b>'+
+    (harga>0?('<br>Harga paket <b>'+fmt(harga)+'</b> → <b style="color:'+(hemat>0?'var(--teal-light)':'var(--red)')+'">HEMAT '+fmt(hemat)+'</b>'+warn):'');
+}
+function renderBndItems(){
+  const el=document.getElementById('bnd-items');
+  if(!bundleItems.length){ el.innerHTML='<div style="font-size:12px;color:var(--text-muted);padding:6px 0">Belum ada produk. Ketik nama di atas lalu "+ Tambah".</div>'; return; }
+  el.innerHTML = bundleItems.map((it,idx)=>
+    '<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;background:var(--surface-1);border:1px solid var(--hairline);border-radius:8px;margin-bottom:6px">'+
+      '<div style="flex:1;min-width:0"><div class="fw6" style="font-size:12.5px">'+(it.nama||'')+'</div><div style="font-size:10px;color:var(--text-muted)">'+(it.brand||'')+'</div></div>'+
+      '<input type="number" value="'+(it.qty||1)+'" min="1" onchange="_bndSetQty('+idx+',this.value)" style="width:48px;padding:4px;border:1px solid var(--hairline);border-radius:6px;background:var(--surface-1);color:var(--text)">'+
+      '<label style="font-size:11px;display:flex;align-items:center;gap:3px;white-space:nowrap"><input type="checkbox" '+(it.is_bonus?'checked':'')+' onchange="_bndSetBonus('+idx+',this.checked)"> bonus</label>'+
+      '<button onclick="_bndRemove('+idx+')" style="border:none;background:none;color:var(--red);cursor:pointer;font-size:17px;line-height:1">×</button>'+
+    '</div>').join('');
+}
+function _bndSetQty(i,v){ if(bundleItems[i]){ bundleItems[i].qty=Math.max(parseInt(v)||1,1); _bndCalc(); } }
+function _bndSetBonus(i,v){ if(bundleItems[i]){ bundleItems[i].is_bonus=!!v; _bndCalc(); } }
+function _bndRemove(i){ bundleItems.splice(i,1); renderBndItems(); _bndCalc(); }
+function _bndAddProd(){
+  const inp=document.getElementById('bnd-prod'); const nama=(inp.value||'').trim();
+  if(!nama) return;
+  const p=(promoProducts||[]).find(x=>x.nama===nama) || (promoProducts||[]).find(x=>(x.nama||'').toLowerCase()===nama.toLowerCase());
+  if(!p){ showToast('Produk gak ketemu — pilih dari daftar','error'); return; }
+  if(bundleItems.some(x=>x.product_id===p.id)){ showToast('Produk udah ada di paket'); inp.value=''; return; }
+  if(!p.hpp || p.hpp<=0){ showToast('Produk ini belum ada HPP-nya','error'); return; }
+  bundleItems.push({product_id:p.id,nama:p.nama,brand:p.brand,hpp:p.hpp,mk_konsi:p.mk_konsi,mk_bp:p.mk_bp,qty:1,is_bonus:false});
+  inp.value=''; renderBndItems(); _bndCalc();
+}
+function openBundleModal(id){
+  document.getElementById('bnd-prod-list').innerHTML = (promoProducts||[]).map(p=>'<option value="'+(p.nama||'').replace(/"/g,'&quot;')+'">').join('');
+  document.getElementById('bnd-prod').value='';
+  if(id){
+    const b=(bundlesCache||[]).find(x=>x.id===id); if(!b) return;
+    document.getElementById('bnd-id').value=b.id;
+    document.getElementById('bnd-nama').value=b.nama||'';
+    document.getElementById('bnd-tipe').value=b.tipe||'combo';
+    document.getElementById('bnd-channel').value=b.channel||'konsi';
+    document.getElementById('bnd-harga').value=b.harga?plDot(b.harga):'';
+    bundleItems=(b.items||[]).map(it=>{ const p=(promoProducts||[]).find(x=>x.id===it.product_id)||{}; return {product_id:it.product_id,nama:it.nama,brand:it.brand,hpp:p.hpp,mk_konsi:p.mk_konsi,mk_bp:p.mk_bp,qty:it.qty,is_bonus:it.is_bonus}; });
+  } else {
+    document.getElementById('bnd-id').value='';
+    document.getElementById('bnd-nama').value='';
+    document.getElementById('bnd-tipe').value='combo';
+    document.getElementById('bnd-channel').value='konsi';
+    document.getElementById('bnd-harga').value='';
+    bundleItems=[];
+  }
+  renderBndItems(); _bndCalc();
+  document.getElementById('mo-bundle').classList.add('open');
+}
+async function saveBundle(){
+  const idv=document.getElementById('bnd-id').value;
+  const id=idv?parseInt(idv):null;
+  const nama=document.getElementById('bnd-nama').value.trim();
+  const tipe=document.getElementById('bnd-tipe').value;
+  const channel=document.getElementById('bnd-channel').value;
+  const harga=parseInt(String(document.getElementById('bnd-harga').value||'').replace(/[^0-9]/g,''))||0;
+  if(!nama){ showToast('Isi nama paket','error'); return; }
+  if(!bundleItems.length){ showToast('Tambah minimal 1 produk','error'); return; }
+  if(harga<=0){ showToast('Isi harga paket','error'); return; }
+  const items=bundleItems.map(it=>({product_id:it.product_id,qty:Math.max(parseInt(it.qty)||1,1),is_bonus:!!it.is_bonus}));
+  const { data, error } = await sb.rpc('save_bundle',{ p_id:id, p_nama:nama, p_tipe:tipe, p_channel:channel, p_harga:harga, p_note:null, p_items:items });
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan bundle'),'error'); return; }
+  closeMo('mo-bundle');
+  await loadBundles();
+  showToast('✅ Bundle tersimpan');
+}
+async function loadBundles(){
+  const { data, error } = await sb.rpc('get_bundles_admin');
+  if(error){ console.warn('bundles', error); return; }
+  bundlesCache = data || [];
+  renderBundleList();
+}
+function renderBundleList(){
+  const el=document.getElementById('bnd-list'); if(!el) return;
+  if(!bundlesCache.length){ el.innerHTML='<div class="empty"><div class="empty-txt">Belum ada bundle. Pencet "+ Buat Bundle".</div></div>'; return; }
+  const TIPE={combo:'🎯 Combo Clearance',tebus:'💎 Tebus Murah',gratis:'🎁 Beli X Gratis Y',paket:'📦 Paket Hemat'};
+  el.innerHTML = bundlesCache.map(b=>{
+    const hemat=(b.total_normal||0)-(b.harga||0);
+    const items=(b.items||[]).map(i=>(i.nama||'')+' ×'+i.qty+(i.is_bonus?' (bonus)':'')).join(' + ');
+    return '<div style="border:1px solid var(--hairline);border-radius:10px;padding:11px 13px;margin-bottom:8px;background:var(--surface-1)'+(b.aktif?'':';opacity:.55')+'">'+
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
+        '<span class="fw6" style="font-size:13px">'+(b.nama||'')+'</span>'+
+        '<span style="font-size:10px;background:var(--hairline);border-radius:20px;padding:1px 8px">'+(TIPE[b.tipe]||b.tipe)+'</span>'+
+        '<span style="font-size:10px;color:var(--text-muted)">'+(b.channel==='bp'?'Beli Putus':'Konsinyasi')+'</span>'+
+        (b.aktif?'':'<span style="font-size:10px;color:var(--gold)">nonaktif</span>')+
+      '</div>'+
+      '<div style="font-size:11.5px;color:var(--text-muted);margin-top:4px">'+items+'</div>'+
+      '<div style="font-size:12px;margin-top:5px">Harga paket: <b style="color:var(--teal-light)">'+fmt(b.harga)+'</b> <span style="color:var(--text-muted)">(normal '+fmt(b.total_normal)+')</span> · <b style="color:var(--teal-light)">HEMAT '+fmt(hemat)+'</b></div>'+
+      '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+
+        '<button class="btn btn-ghost" onclick="openBundleModal('+b.id+')" style="font-size:12px;padding:4px 10px">✏️ Edit</button>'+
+        '<button class="btn btn-ghost" onclick="toggleBundle('+b.id+','+(!b.aktif)+')" style="font-size:12px;padding:4px 10px">'+(b.aktif?'⏸️ Nonaktifin':'▶️ Aktifin')+'</button>'+
+        '<button class="btn btn-ghost" onclick="deleteBundle('+b.id+')" style="font-size:12px;padding:4px 10px;color:var(--red)">🗑️ Hapus</button>'+
+      '</div></div>';
+  }).join('');
+}
+async function toggleBundle(id,aktif){
+  const { data, error } = await sb.rpc('toggle_bundle',{ p_id:id, p_aktif:aktif });
+  if(error||!data||!data.ok){ showToast('❌ Gagal','error'); return; }
+  await loadBundles(); showToast('✅ '+(aktif?'Diaktifin':'Dinonaktifin'));
+}
+async function deleteBundle(id){
+  if(!confirm('Hapus bundle ini?')) return;
+  const { data, error } = await sb.rpc('delete_bundle',{ p_id:id });
+  if(error||!data||!data.ok){ showToast('❌ Gagal','error'); return; }
+  await loadBundles(); showToast('✅ Bundle dihapus');
 }
 
 async function loadMargin() {
@@ -14239,6 +14371,44 @@ function dcEditCust() {
 </div>
 
 <!-- MODAL TAMBAH BATCH -->
+<div class="mo" id="mo-bundle">
+  <div class="mo-box">
+    <div class="mo-h"><div class="mo-title">🎁 Buat / Edit Bundle</div><button class="mo-x" onclick="closeMo('mo-bundle')">×</button></div>
+    <div class="mo-b">
+      <input type="hidden" id="bnd-id">
+      <div class="frow"><div class="fg"><label class="fl">Nama paket</label>
+        <input class="fi" id="bnd-nama" placeholder="Paket Hemat Whey + Shaker"></div></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Tipe</label>
+          <select class="fi" id="bnd-tipe">
+            <option value="combo">🎯 Combo Clearance</option>
+            <option value="tebus">💎 Tebus Murah</option>
+            <option value="gratis">🎁 Beli X Gratis Y</option>
+            <option value="paket">📦 Paket Hemat</option>
+          </select></div>
+        <div class="fg"><label class="fl">Channel</label>
+          <select class="fi" id="bnd-channel" onchange="_bndCalc()">
+            <option value="konsi">Konsinyasi</option>
+            <option value="bp">Beli Putus</option>
+          </select></div>
+      </div>
+      <label class="fl">Produk di paket</label>
+      <div class="frow">
+        <div class="fg" style="flex:2"><input class="fi" id="bnd-prod" list="bnd-prod-list" placeholder="Ketik nama produk..."><datalist id="bnd-prod-list"></datalist></div>
+        <button class="btn btn-ghost" onclick="_bndAddProd()" style="white-space:nowrap">+ Tambah</button>
+      </div>
+      <div id="bnd-items" style="margin:6px 0"></div>
+      <div id="bnd-summary" style="background:var(--surface-1);border:1px solid var(--hairline);border-radius:10px;padding:10px 12px;font-size:12px;margin:8px 0"></div>
+      <div class="frow"><div class="fg"><label class="fl">Harga paket (Rp)</label>
+        <input class="fi" id="bnd-harga" inputmode="numeric" oninput="_bndCalc()" placeholder="0"></div></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button class="btn btn-ghost" onclick="closeMo('mo-bundle')">Batal</button>
+        <button class="btn btn-primary" onclick="saveBundle()">💾 Simpan Bundle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="mo" id="mo-add-batch">
   <div class="mo-box">
     <div class="mo-h"><div class="mo-title">🧪 Tambah Batch Produk</div><button class="mo-x" onclick="closeMo('mo-add-batch')">×</button></div>

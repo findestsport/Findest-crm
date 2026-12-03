@@ -1,0 +1,20 @@
+-- phase24 — Bundling (Combo Clearance · Tebus Murah · Beli X Gratis Y · Paket Hemat)
+-- Applied via Supabase migrations: promo_bundling, promo_bundles_broadcast
+--
+-- Tabel:
+--   promo_bundles(id, nama, tipe, channel, harga, note, aktif, created_at)
+--   promo_bundle_items(id, bundle_id, product_id, qty, is_bonus)
+--
+-- Harga paket dijaga 2 arah:
+--   1) >= total modal + lantai untung% (promo_floor_pct)  -> gak pernah rugi
+--   2) <  total harga normal                               -> harus ada hematnya
+--   (margin barang laris boleh "nyubsidi" barang ED selama TOTAL paket tetap untung)
+--
+-- RPC:
+--   save_bundle(p_id,p_nama,p_tipe,p_channel,p_harga,p_note,p_items jsonb)
+--   get_bundles_admin()                -> buat CRM (list + items + total normal/modal)
+--   get_promo_bundles(p_channel)       -> buat flyer/broadcast (normal, harga, hemat, items)
+--   toggle_bundle(p_id,p_aktif) / delete_bundle(p_id)
+--   _norm_price(p_id,p_channel)        -> harga normal 1 produk per channel
+--   _promo_bundles_text(p_channel)     -> teks WA semua bundle
+--   broadcast_promo / test_broadcast_promo  -> sekarang ikut kirim bundle
