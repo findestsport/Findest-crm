@@ -4,26 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Promo — Findest Sport</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800;900&display=swap">
 <style>
   :root{
-    --ban1:#0e7c6b; --ban2:#0a5d50; --onban:#ffffff; --accent:#f0b429; --accent2:#ffe08a;
+    --ban1:#0e7c6b; --ban2:#063f36; --onban:#ffffff; --accent:#f0b429; --accent2:#ffe08a;
     --promo:#d92d20; --save:#0a8a4a;
     --ink:#13201e; --muted:#6b7a77; --line:#e6ece9; --bg:#eef2f0; --card:#ffffff;
-    --pat:rgba(255,255,255,.07);
+    --pat:rgba(255,255,255,.07); --glow:rgba(255,255,255,.28);
     --f-disp:'Archivo Black',system-ui,sans-serif; --f-body:'Inter',system-ui,-apple-system,sans-serif;
   }
-  [data-theme="merdeka"]{ --ban1:#e01f1f; --ban2:#9e1414; --accent:#ffffff; --accent2:#ffd21e; --promo:#b31217; --pat:rgba(255,255,255,.12); }
-  [data-theme="newyear"]{ --ban1:#1a2b6b; --ban2:#0a1230; --accent:#f5c542; --accent2:#ffe9a8; --promo:#e23b3b; --pat:rgba(245,197,66,.14); }
-  [data-theme="ramadan"]{ --ban1:#0f5132; --ban2:#0a3a24; --onban:#fff7e6; --accent:#e3b23c; --accent2:#f6dd9a; --promo:#d64545; --pat:rgba(227,178,60,.12); }
-  [data-theme="clearance"]{ --ban1:#d11414; --ban2:#161616; --accent:#ffd21e; --accent2:#fff07a; --promo:#111111; --pat:rgba(255,210,30,.14); }
+  [data-theme="merdeka"]{ --ban1:#e01f1f; --ban2:#7e0f0f; --accent:#ffd21e; --accent2:#fff07a; --promo:#b31217; --pat:rgba(255,255,255,.12); --glow:rgba(255,255,255,.35); }
+  [data-theme="newyear"]{ --ban1:#1a2b6b; --ban2:#070c22; --accent:#f5c542; --accent2:#ffe9a8; --promo:#e23b3b; --pat:rgba(245,197,66,.16); --glow:rgba(245,197,66,.3); }
+  [data-theme="ramadan"]{ --ban1:#0f5132; --ban2:#06281a; --onban:#fff7e6; --accent:#e3b23c; --accent2:#f6dd9a; --promo:#d64545; --pat:rgba(227,178,60,.14); --glow:rgba(227,178,60,.3); }
+  [data-theme="clearance"]{ --ban1:#d11414; --ban2:#0d0d0d; --accent:#ffd21e; --accent2:#fff07a; --promo:#111111; --pat:rgba(255,210,30,.16); --glow:rgba(255,210,30,.26); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:var(--f-body);background:var(--bg);color:var(--ink);line-height:1.4}
   .wrap{max-width:820px;margin:0 auto;padding:0 0 60px}
 
-  /* ===== utility bar (layar) ===== */
-  .ubar{position:sticky;top:0;z-index:30;background:var(--ban2);display:flex;gap:8px;align-items:center;
-        padding:9px 12px}
+  /* gold 3D text */
+  .gold3d{font-family:var(--f-disp);
+    background:linear-gradient(180deg,#fff7d6 6%,#ffe487 34%,#f6bd27 50%,#d99405 58%,#ffda6b 86%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 1px 0 #b77f0a,0 2px 0 #9c6c08,0 3px 0 #875d06,0 4px 1px rgba(0,0,0,.4),0 7px 16px rgba(0,0,0,.45)}
+
+  .ubar{position:sticky;top:0;z-index:30;background:var(--ban2);display:flex;gap:8px;align-items:center;padding:9px 12px}
   .ubar .ulogo{height:30px;background:#fff;border-radius:7px;padding:3px 7px}
   .ubar .search{position:relative;flex:1}
   .ubar .search input{width:100%;padding:9px 12px 9px 34px;border:none;border-radius:9px;font-size:14px;outline:none;background:#fff;color:var(--ink)}
@@ -31,47 +35,43 @@
   .pdfbtn{background:var(--accent);color:#1a1200;border:none;border-radius:9px;padding:0 13px;height:38px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
 
   /* ===== POSTER HERO ===== */
-  .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--ban1),var(--ban2));color:var(--onban);
-        padding:26px 20px 30px;text-align:center}
-  .hero .pat{position:absolute;inset:0;pointer-events:none;
-       background-image:radial-gradient(var(--pat) 1.6px, transparent 1.6px);background-size:16px 16px;opacity:.8}
-  [data-theme="merdeka"] .hero .pat,[data-theme="clearance"] .hero .pat{
-       background-image:repeating-linear-gradient(-45deg,var(--pat) 0 14px,transparent 14px 28px)}
-  .hero .ray{position:absolute;left:50%;top:-30%;width:150%;height:150%;transform:translateX(-50%);pointer-events:none;
-       background:radial-gradient(circle at 50% 30%, rgba(255,255,255,.18), transparent 55%)}
-  .hero-logo{height:52px;background:#fff;border-radius:11px;padding:6px 12px;margin:0 auto 14px;display:inline-block;position:relative;z-index:2}
-  .hero-eyebrow{position:relative;z-index:2;font-weight:800;font-size:12px;letter-spacing:.28em;text-transform:uppercase;opacity:.9}
-  .hero-title{position:relative;z-index:2;font-family:var(--f-disp);font-size:clamp(30px,8vw,56px);line-height:.98;
-       margin:8px 12px 0;text-shadow:0 3px 14px rgba(0,0,0,.25);text-transform:uppercase}
-  .hero-title .em{color:var(--accent2)}
-  .hero-until{position:relative;z-index:2;display:inline-flex;align-items:center;gap:7px;margin-top:14px;
-       background:var(--accent);color:#1a1200;font-weight:800;font-size:13px;padding:6px 15px;border-radius:30px;
-       box-shadow:0 4px 12px rgba(0,0,0,.18)}
-  .hero-sub{position:relative;z-index:2;font-size:12.5px;opacity:.9;margin-top:10px}
-  .burst{position:absolute;right:14px;top:14px;z-index:3;width:92px;height:92px;display:flex;flex-direction:column;
-       align-items:center;justify-content:center;color:#1a1200;background:var(--accent2);border-radius:50%;
-       transform:rotate(-12deg);box-shadow:0 6px 16px rgba(0,0,0,.25);text-align:center;line-height:1.05}
-  .burst::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2.5px dashed var(--accent);opacity:.9}
-  .burst .b1{font-size:9px;font-weight:800;letter-spacing:.04em}
-  .burst .b2{font-family:var(--f-disp);font-size:23px}
-  .burst .b3{font-size:9px;font-weight:800}
-  /* motif SVG */
-  .motif{position:absolute;pointer-events:none;z-index:1;opacity:.9;display:none}
-  [data-theme="merdeka"] .m-star,[data-theme="newyear"] .m-star{display:block}
-  [data-theme="ramadan"] .m-moon{display:block}
-  [data-theme="clearance"] .m-bolt{display:block}
-  .m-star.s1{left:16px;top:20px;width:26px} .m-star.s2{left:40px;top:74px;width:16px} .m-star.s3{right:120px;top:30px;width:18px}
-  .m-moon{left:18px;top:24px;width:46px} .m-bolt{left:14px;bottom:14px;width:40px}
+  .hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%, var(--ban1), var(--ban2));
+        color:var(--onban);padding:20px 18px 26px;text-align:center}
+  .hero .pat{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(var(--pat) 1.6px,transparent 1.6px);background-size:15px 15px;opacity:.8}
+  [data-theme="merdeka"] .hero .pat,[data-theme="clearance"] .hero .pat{background-image:repeating-linear-gradient(-45deg,var(--pat) 0 13px,transparent 13px 26px)}
+  .hero .rays{position:absolute;left:50%;top:38%;width:160%;height:160%;transform:translate(-50%,-50%);pointer-events:none;opacity:.5;
+       background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.12) 0deg 7deg, transparent 7deg 16deg)}
+  .hero .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 60% at 50% 35%, transparent, rgba(0,0,0,.28))}
+  .hero > *{position:relative;z-index:2}
+  .hero-logo{height:46px;background:#fff;border-radius:10px;padding:5px 11px;display:inline-block}
+  .hero-eyebrow{font-weight:900;font-size:11px;letter-spacing:.3em;text-transform:uppercase;opacity:.92;margin-top:10px}
+  .hero-title{font-size:clamp(26px,7.2vw,46px);line-height:.98;margin:4px 14px 0;text-transform:uppercase}
 
-  /* ===== grid ===== */
-  .stripbar{background:var(--ban2);color:var(--onban);text-align:center;font-weight:800;font-size:12px;
-       letter-spacing:.12em;text-transform:uppercase;padding:7px 10px}
+  .feat{margin-top:12px;display:flex;flex-direction:column;align-items:center}
+  .feat-imgwrap{position:relative;width:min(58vw,230px);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+  .feat-imgwrap::before{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 66%);filter:blur(4px)}
+  .feat-img{position:relative;width:100%;height:100%;background:#fff;border-radius:22px;overflow:hidden;
+       box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 0 5px rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center}
+  .feat-img img{width:100%;height:100%;object-fit:contain}
+  .feat-emoji{font-size:84px}
+  .feat-disc{position:absolute;top:-6px;right:-6px;z-index:4;width:66px;height:66px;border-radius:50%;background:var(--promo);
+       color:#fff;font-family:var(--f-disp);font-size:19px;display:flex;align-items:center;justify-content:center;
+       transform:rotate(10deg);box-shadow:0 5px 14px rgba(0,0,0,.35);border:3px solid #fff}
+  [data-theme="clearance"] .feat-disc{color:var(--accent)}
+  .feat-nm{font-weight:900;font-size:16px;margin-top:14px;max-width:22ch;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+  .feat-tag{font-weight:900;font-size:13px;letter-spacing:.12em;margin-top:12px;opacity:.95}
+  .feat-normal{font-size:14px;opacity:.8;text-decoration:line-through;margin-top:2px}
+  .feat-price{font-size:clamp(40px,13vw,74px);line-height:.9;margin-top:2px}
+  .feat-hemat{display:inline-block;margin-top:10px;background:var(--accent);color:#1a1200;font-weight:900;font-size:13px;padding:5px 16px;border-radius:30px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .hero-until{display:inline-flex;align-items:center;gap:7px;margin-top:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+       font-weight:800;font-size:12.5px;padding:5px 14px;border-radius:30px}
+
+  .stripbar{background:var(--ban2);color:var(--onban);text-align:center;font-weight:900;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:7px 10px}
   .content{padding:14px 14px 0}
+  .sec-h{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:2px 2px 10px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:12px}
   .pcard{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 2px 10px rgba(16,24,40,.06)}
-  .pc-disc{position:absolute;top:9px;right:9px;z-index:3;background:var(--promo);color:#fff;font-family:var(--f-disp);
-       font-size:14px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-       transform:rotate(8deg);box-shadow:0 3px 9px rgba(0,0,0,.22)}
+  .pc-disc{position:absolute;top:9px;right:9px;z-index:3;background:var(--promo);color:#fff;font-family:var(--f-disp);font-size:14px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;transform:rotate(8deg);box-shadow:0 3px 9px rgba(0,0,0,.22)}
   [data-theme="clearance"] .pc-disc{color:var(--accent)}
   .pc-img{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .pc-img img{width:100%;height:100%;object-fit:contain}
@@ -81,30 +81,29 @@
   .pc-br{font-size:10.5px;color:var(--muted)}
   .pc-prices{margin-top:auto;padding-top:7px}
   .pc-normal{font-size:12px;color:var(--muted);text-decoration:line-through}
-  .pc-promo{font-size:19px;font-weight:800;color:var(--promo);line-height:1.05;font-family:var(--f-body)}
+  .pc-promo{font-size:19px;font-weight:900;color:var(--promo);line-height:1.05}
   [data-theme="clearance"] .pc-promo{color:#111}
   .pc-hemat{display:inline-block;margin-top:5px;background:var(--accent);color:#1a1200;font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:20px}
   .empty{text-align:center;color:var(--muted);padding:46px 10px;font-size:14px}
-  .cta{text-align:center;margin:22px 14px 0;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--ban1),var(--ban2));color:var(--onban)}
+  .cta{text-align:center;margin:22px 14px 0;padding:16px;border-radius:16px;background:radial-gradient(120% 120% at 50% 0%,var(--ban1),var(--ban2));color:var(--onban)}
   .cta .big{font-family:var(--f-disp);font-size:18px}
   .cta .sm{font-size:12px;opacity:.9;margin-top:4px}
   footer{text-align:center;color:var(--muted);font-size:11px;margin-top:18px}
-  .skel{height:216px;background:linear-gradient(90deg,#e4e8e6,#f1f4f2,#e4e8e6);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:15px}
+  .skel{height:230px;background:linear-gradient(90deg,#e4e8e6,#f1f4f2,#e4e8e6);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:15px}
   @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
-
   @media (prefers-color-scheme:dark){
     :root{--ink:#e8eeec;--muted:#93a39f;--line:#243029;--bg:#0c1512;--card:#141e1a}
     .ubar .search input{background:#1b2723;color:#e8eeec}
     .pc-img{background:#f3f4f6}
   }
-  /* ===== CETAK / FLYER A4 ===== */
   @media print{
-    @page{ size:A4; margin:9mm; }
+    @page{ size:A4; margin:8mm; }
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     body{background:#fff}
     .wrap{max-width:none;padding:0}
     .ubar,.skel,footer{display:none !important}
-    .hero{padding:20px 18px 22px;break-inside:avoid}
+    .hero{padding:16px 16px 20px;break-inside:avoid}
+    .feat-imgwrap{width:200px}
     .content{padding:12px 0 0}
     .grid{grid-template-columns:repeat(3,1fr);gap:8px}
     .pcard{break-inside:avoid;box-shadow:none}
@@ -124,25 +123,30 @@
   </div>
 
   <header class="hero">
-    <div class="ray"></div>
-    <div class="pat"></div>
-    <svg class="motif m-star s1" viewBox="0 0 24 24" fill="var(--accent)"><path d="M12 2l2.9 6.3L22 9.2l-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 7.1-.9z"/></svg>
-    <svg class="motif m-star s2" viewBox="0 0 24 24" fill="var(--accent2)"><path d="M12 2l2.9 6.3L22 9.2l-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 7.1-.9z"/></svg>
-    <svg class="motif m-star s3" viewBox="0 0 24 24" fill="var(--accent2)"><path d="M12 2l2.9 6.3L22 9.2l-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 7.1-.9z"/></svg>
-    <svg class="motif m-moon" viewBox="0 0 24 24" fill="var(--accent)"><path d="M20 14.5A8.5 8.5 0 019.5 4a7 7 0 100 16 8.5 8.5 0 0010.5-5.5z"/></svg>
-    <svg class="motif m-bolt" viewBox="0 0 24 24" fill="var(--accent)"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>
-    <div class="burst" id="burst" style="display:none"><span class="b1">DISKON</span><span class="b2" id="burst-pct">—</span><span class="b3">s/d</span></div>
-
+    <div class="rays"></div><div class="pat"></div><div class="vig"></div>
     <img src="logo-findest.png" alt="Findest Sport" class="hero-logo">
-    <div class="hero-eyebrow">Findest Sport</div>
-    <h1 class="hero-title" id="h-title">PROMO</h1>
+    <div class="hero-eyebrow">Findest Sport · Promo</div>
+    <h1 class="hero-title gold3d" id="h-title">PROMO</h1>
+
+    <div class="feat" id="feat" style="display:none">
+      <div class="feat-imgwrap">
+        <div class="feat-disc" id="feat-disc">-0%</div>
+        <div class="feat-img" id="feat-img"></div>
+      </div>
+      <div class="feat-nm" id="feat-nm"></div>
+      <div class="feat-tag">HARGA SPESIAL</div>
+      <div class="feat-normal" id="feat-normal"></div>
+      <div class="feat-price gold3d" id="feat-price">Rp 0</div>
+      <div class="feat-hemat" id="feat-hemat"></div>
+    </div>
+
     <div class="hero-until" id="h-until" style="display:none">🗓️ <span id="h-until-txt"></span></div>
-    <div class="hero-sub" id="h-sub">Harga spesial — stok terbatas!</div>
   </header>
 
-  <div class="stripbar" id="stripbar">🔥 PROMO SPESIAL · SEGMEN —</div>
+  <div class="stripbar" id="stripbar">🔥 PROMO SPESIAL</div>
 
   <div class="content">
+    <div class="sec-h" id="sec-h" style="display:none">Promo lainnya 👇</div>
     <div id="list" class="grid">
       <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
     </div>
@@ -168,14 +172,15 @@ const VALID_THEMES = ['default','merdeka','newyear','ramadan','clearance'];
 
 const rp = n => 'Rp ' + (n||0).toLocaleString('id-ID');
 const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pctOf = r => r.harga_normal>0 ? Math.round((r.harga_normal-r.harga_promo)/r.harga_normal*100) : 0;
 const EM = {ON:'🥤',BSN:'💪',ISOPURE:'🥛',MUTANT:'☣️',EVOLENE:'⚡',FITBAR:'🍫',HOTTO:'☕',FITLIFE:'🔥','M1 Pro':'🏋️',PROVUS:'🧪',RIMBALIFE:'🌿',SPORTISI:'🥇',VECTORLABS:'🧬',HYGO:'⚡',BIOTECH:'🧫'};
-function convFoto(url){
-  if(!url) return null;
-  const m = url.match(/[?&]id=([^&]+)/) || url.match(/\/d\/([^\/]+)/);
-  if(m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400';
-  return url;
+function convFoto(url){ if(!url) return null; const m=url.match(/[?&]id=([^&]+)/)||url.match(/\/d\/([^\/]+)/); return m?('https://drive.google.com/thumbnail?id='+m[1]+'&sz=w400'):url; }
+function imgHtml(r, emojiCls){
+  const foto = convFoto(r.foto_url), em = EM[r.brand] || '📦';
+  return foto ? '<img loading="lazy" src="'+esc(foto)+'" alt="'+esc(r.nama)+'" onerror="this.parentNode.innerHTML=\'<span class='+emojiCls+'>'+em+'</span>\'">'
+              : '<span class="'+emojiCls+'">'+em+'</span>';
 }
-let ALL = [];
+let ALL = [], FEAT = null;
 
 async function load(){
   const [{data:meta}, {data:rows, error}] = await Promise.all([
@@ -184,67 +189,56 @@ async function load(){
   ]);
   const theme = VALID_THEMES.includes(themeParam) ? themeParam : ((meta && VALID_THEMES.includes(meta.theme)) ? meta.theme : 'default');
   document.documentElement.setAttribute('data-theme', theme);
-
-  if(error){ document.getElementById('list').className=''; document.getElementById('list').innerHTML = '<div class="empty">Gagal memuat promo. Coba refresh ya.</div>'; return; }
+  if(error){ document.getElementById('list').className=''; document.getElementById('list').innerHTML='<div class="empty">Gagal memuat promo. Coba refresh ya.</div>'; return; }
 
   const chLabel = channel==='bp' ? 'Beli Putus' : 'Konsinyasi';
   const title = (meta && meta.title) || 'Promo Spesial';
   const untilTxt = meta && meta.until_txt;
-
   document.getElementById('h-title').textContent = title.toUpperCase();
   document.getElementById('stripbar').textContent = '🔥 PROMO SPESIAL · SEGMEN ' + chLabel.toUpperCase();
-  if(untilTxt){
-    document.getElementById('h-until').style.display = 'inline-flex';
-    document.getElementById('h-until-txt').textContent = 'Berlaku s/d ' + untilTxt;
-  }
+  if(untilTxt){ document.getElementById('h-until').style.display='inline-flex'; document.getElementById('h-until-txt').textContent='Berlaku s/d '+untilTxt; }
 
   ALL = rows || [];
-  // diskon tertinggi buat burst
-  let maxPct = 0;
-  ALL.forEach(r => { if(r.harga_normal>0){ const p = Math.round((r.harga_normal-r.harga_promo)/r.harga_normal*100); if(p>maxPct) maxPct=p; } });
-  if(maxPct > 0){
-    document.getElementById('burst').style.display = 'flex';
-    document.getElementById('burst-pct').textContent = maxPct + '%';
-    document.getElementById('h-sub').textContent = 'Hemat sampai ' + maxPct + '% — stok terbatas!';
+  // produk jagoan = diskon tertinggi
+  FEAT = null;
+  ALL.forEach(r => { if(pctOf(r) > (FEAT?pctOf(FEAT):-1)) FEAT = r; });
+  if(FEAT && pctOf(FEAT) > 0){
+    document.getElementById('feat').style.display = 'flex';
+    document.getElementById('feat-img').innerHTML = imgHtml(FEAT,'feat-emoji');
+    document.getElementById('feat-disc').textContent = '-'+pctOf(FEAT)+'%';
+    document.getElementById('feat-nm').textContent = FEAT.nama;
+    document.getElementById('feat-normal').textContent = rp(FEAT.harga_normal);
+    document.getElementById('feat-price').textContent = rp(FEAT.harga_promo);
+    document.getElementById('feat-hemat').textContent = 'HEMAT '+rp(FEAT.hemat);
   }
   render('');
 }
 
 function render(filter){
   const f = (filter||'').trim().toLowerCase();
-  const rows = f ? ALL.filter(r => (r.nama+' '+(r.brand||'')).toLowerCase().includes(f)) : ALL;
+  let rows = f ? ALL.filter(r => (r.nama+' '+(r.brand||'')).toLowerCase().includes(f)) : ALL.filter(r => !FEAT || r.id !== FEAT.id);
   const list = document.getElementById('list');
   list.className = 'grid';
-  document.getElementById('cta').style.display = rows.length ? 'block' : 'none';
-  if(!rows.length){
-    list.className='';
-    list.innerHTML = '<div class="empty">Belum ada promo aktif saat ini. 🙏</div>';
-    return;
-  }
+  document.getElementById('cta').style.display = ALL.length ? 'block' : 'none';
+  document.getElementById('sec-h').style.display = (!f && rows.length) ? 'block' : 'none';
+  if(!ALL.length){ list.className=''; list.innerHTML='<div class="empty">Belum ada promo aktif saat ini. 🙏</div>'; return; }
+  if(!rows.length){ list.innerHTML=''; return; }
   list.innerHTML = rows.map(r => {
-    const foto = convFoto(r.foto_url);
-    const em = EM[r.brand] || '📦';
-    const pct = r.harga_normal>0 ? Math.round((r.harga_normal-r.harga_promo)/r.harga_normal*100) : 0;
-    const img = foto
-      ? '<img loading="lazy" src="'+esc(foto)+'" alt="'+esc(r.nama)+'" onerror="this.parentNode.innerHTML=\'<span class=pc-emoji>'+em+'</span>\'">'
-      : '<span class="pc-emoji">'+em+'</span>';
+    const pct = pctOf(r);
     return '<div class="pcard">'+
       (pct>0 ? '<div class="pc-disc">-'+pct+'%</div>' : '')+
-      '<div class="pc-img">'+img+'</div>'+
-      '<div class="pc-body">'+
-        '<div class="pc-nm">'+esc(r.nama)+'</div>'+
+      '<div class="pc-img">'+imgHtml(r,'pc-emoji')+'</div>'+
+      '<div class="pc-body"><div class="pc-nm">'+esc(r.nama)+'</div>'+
         (r.brand ? '<div class="pc-br">'+esc(r.brand)+(r.satuan?(' · '+esc(r.satuan)):'')+'</div>' : '')+
-        '<div class="pc-prices">'+
-          '<div class="pc-normal">'+rp(r.harga_normal)+'</div>'+
+        '<div class="pc-prices"><div class="pc-normal">'+rp(r.harga_normal)+'</div>'+
           '<div class="pc-promo">'+rp(r.harga_promo)+'</div>'+
-          '<span class="pc-hemat">HEMAT '+rp(r.hemat)+'</span>'+
-        '</div>'+
+          '<span class="pc-hemat">HEMAT '+rp(r.hemat)+'</span></div>'+
       '</div></div>';
   }).join('');
 }
 
 let t;
-document.getElementById('q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => render(e.target.value), 120); });
+document.getElementById('q').addEventListener('input', e => { clearTimeout(t); t=setTimeout(()=>render(e.target.value),120); });
 load();
 </script>
 </body>
