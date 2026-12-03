@@ -13067,22 +13067,28 @@ function openBundleModal(id){
   renderBndItems(); _bndCalc();
   document.getElementById('mo-bundle').classList.add('open');
 }
+let _bndSaving=false;
 async function saveBundle(){
-  const idv=document.getElementById('bnd-id').value;
-  const id=idv?parseInt(idv):null;
-  const nama=document.getElementById('bnd-nama').value.trim();
-  const tipe=document.getElementById('bnd-tipe').value;
-  const channel=document.getElementById('bnd-channel').value;
-  const harga=parseInt(String(document.getElementById('bnd-harga').value||'').replace(/[^0-9]/g,''))||0;
-  if(!nama){ showToast('Isi nama paket','error'); return; }
-  if(!bundleItems.length){ showToast('Tambah minimal 1 produk','error'); return; }
-  if(harga<=0){ showToast('Isi harga paket','error'); return; }
-  const items=bundleItems.map(it=>({product_id:it.product_id,qty:Math.max(parseInt(it.qty)||1,1),is_bonus:!!it.is_bonus}));
-  const { data, error } = await sb.rpc('save_bundle',{ p_id:id, p_nama:nama, p_tipe:tipe, p_channel:channel, p_harga:harga, p_note:null, p_items:items });
-  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan bundle'),'error'); return; }
-  closeMo('mo-bundle');
-  await loadBundles();
-  showToast('✅ Bundle tersimpan');
+  if(_bndSaving) return;              // cegah double-save (tap dobel)
+  _bndSaving=true;
+  const btn=document.querySelector('#mo-bundle .btn-primary'); if(btn){ btn.disabled=true; btn.style.opacity='.6'; }
+  try {
+    const idv=document.getElementById('bnd-id').value;
+    const id=idv?parseInt(idv):null;
+    const nama=document.getElementById('bnd-nama').value.trim();
+    const tipe=document.getElementById('bnd-tipe').value;
+    const channel=document.getElementById('bnd-channel').value;
+    const harga=parseInt(String(document.getElementById('bnd-harga').value||'').replace(/[^0-9]/g,''))||0;
+    if(!nama){ showToast('Isi nama paket','error'); return; }
+    if(!bundleItems.length){ showToast('Tambah minimal 1 produk','error'); return; }
+    if(harga<=0){ showToast('Isi harga paket','error'); return; }
+    const items=bundleItems.map(it=>({product_id:it.product_id,qty:Math.max(parseInt(it.qty)||1,1),is_bonus:!!it.is_bonus}));
+    const { data, error } = await sb.rpc('save_bundle',{ p_id:id, p_nama:nama, p_tipe:tipe, p_channel:channel, p_harga:harga, p_note:null, p_items:items });
+    if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan bundle'),'error'); return; }
+    closeMo('mo-bundle');
+    await loadBundles();
+    showToast('✅ Bundle tersimpan');
+  } finally { _bndSaving=false; const b=document.querySelector('#mo-bundle .btn-primary'); if(b){ b.disabled=false; b.style.opacity=''; } }
 }
 async function loadBundles(){
   const { data, error } = await sb.rpc('get_bundles_admin');
