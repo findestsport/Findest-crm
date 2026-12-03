@@ -113,8 +113,7 @@
       <img src="logo-findest.png" alt="Findest Sport" class="hdr-logo">
     </div>
     <div class="meta">
-      <span class="chip gold" id="chChannel">—</span>
-      <span class="chip" id="chMonth">—</span>
+      <span class="chip gold" id="chMonth">—</span>
       <span class="chip" id="chCount">—</span>
     </div>
     <div class="toolbar">
@@ -167,7 +166,6 @@ async function load(){
 
   const now = new Date();
   const chLabel = (meta && meta.channel) || (channel==='bp'?'Beli Putus':'Konsinyasi');
-  document.getElementById('chChannel').textContent = chLabel;
   document.getElementById('chMonth').textContent = 'Berlaku ' + BULAN[now.getMonth()] + ' ' + now.getFullYear();
   document.getElementById('chCount').textContent = (rows ? rows.length : 0) + ' produk';
 
@@ -176,19 +174,19 @@ async function load(){
   const ann = document.getElementById('announce');
   const tgl = 'Bali, ' + now.getDate() + ' ' + BULAN[now.getMonth()] + ' ' + now.getFullYear();
   document.getElementById('pc-date').textContent = tgl;
-  document.getElementById('ph-r').innerHTML = 'FINDEST SPORT<br>Segmen ' + esc(chLabel);
+  document.getElementById('ph-r').innerHTML = 'FINDEST SPORT';
   if(eff){
     ann.style.display = 'block';
     ann.innerHTML = '📢 <b>Pemberitahuan:</b> akan ada penyesuaian harga yang berlaku mulai <b>' + esc(eff) + '</b>. Berikut daftar harga terbaru.';
-    document.getElementById('pc-perihal').textContent = 'Pemberitahuan Penyesuaian Harga — berlaku ' + eff + ' (segmen ' + chLabel + ')';
+    document.getElementById('pc-perihal').textContent = 'Pemberitahuan Penyesuaian Harga — berlaku ' + eff;
     document.getElementById('pc-body').innerHTML =
       '<p>Dengan hormat,</p>'+
       '<p>Terima kasih atas kepercayaan dan kerja sama yang telah terjalin dengan baik selama ini. Bersama surat ini kami informasikan akan ada <b>penyesuaian harga produk</b> yang <b>berlaku mulai '+esc(eff)+'</b>.</p>'+
-      '<p>Informasi ini kami sampaikan lebih awal agar Bapak/Ibu dapat mempersiapkan. Berikut kami lampirkan daftar harga terbaru untuk segmen <b>'+esc(chLabel)+'</b>.</p>'+
+      '<p>Informasi ini kami sampaikan lebih awal agar Bapak/Ibu dapat mempersiapkan. Berikut kami lampirkan daftar harga terbaru.</p>'+
       '<p>Demikian kami sampaikan. Untuk pemesanan sebelum perubahan maupun informasi lebih lanjut, silakan menghubungi tim kami. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</p>';
   } else {
     ann.style.display = 'none';
-    document.getElementById('pc-perihal').textContent = 'Daftar Harga Produk — Segmen ' + chLabel;
+    document.getElementById('pc-perihal').textContent = 'Daftar Harga Produk';
   }
 
   ALL = rows || [];
