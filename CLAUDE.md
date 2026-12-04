@@ -111,7 +111,16 @@ Natural "divisions" for focused sessions: **Pricing & Margin**, **Promo & Market
 - To fill a design: `copy-design` the base poster (never edit the original), then
   `edit-design` with `find_and_replace_text`, show the preview, and commit only after
   Fazar approves. Every price on the poster must match Data Poster exactly.
-- Existing base design: "Poster Promo NATARU FINDEST SPORT" (A4 794×1123, 1 paket + 2 produk).
+- Existing base design: "Poster Promo NATARU FINDEST SPORT" (A4 794×1123, 1 paket + 2 produk). Its numbers are the
+  **Beli Putus** prices; don't send it to Konsinyasi customers.
+
+### Hook pembuka (storytelling)
+- Per-channel template in config `promo_hook_konsi` / `promo_hook_bp`, edited in Promo tab
+  → 🪝 Hook Pembuka (presets + free text). Placeholders `{jagoan} {hemat} {diskon} {judul}
+  {sampai} {sisa_hari}` are filled **server-side** by `_promo_hook_render` from real promo
+  data; if one can't be filled, the hook is hidden instead of shown half-baked.
+- Shown as the **first line** of the WA broadcast, under the flyer title, and in Data Poster.
+- Copy must be truthful: no invented testimonials, "harga terendah", or stock claims.
 
 ### Formatting rule (user-mandated)
 Always write money with **thousand-separator dots**: `Rp 1.234.567` — in the UI, in
@@ -127,6 +136,11 @@ WhatsApp messages, and in chat. The DB helper `_rp(n)` and the UI `plDot(n)` do 
   Functions). Same applies to Canva's export-download host.
 - Common RPC style: `SECURITY DEFINER`, returns `jsonb` `{ok:true,...}` or
   `{ok:false,error:'...'}`. Keep that shape for new RPCs.
+- **RPC privileges (security):** Supabase grants `EXECUTE` to `anon` on every new
+  function in `public`, and the anon key is public. Any **admin** RPC (writes, WA sends,
+  or reads of modal/margin) **must** end its migration with
+  `REVOKE EXECUTE ... FROM PUBLIC, anon; GRANT EXECUTE ... TO authenticated, service_role;`.
+  Only read RPCs used by public pages stay anon-callable (see `sql/phase25-lock-admin-rpcs.sql`).
 
 ## 8. Secrets & privacy (do NOT commit these)
 
