@@ -5174,21 +5174,23 @@ async function addInv() {
   if(!cust) { alert('Customer wajib diisi!'); return; }
 
   const custData = cache.customers?.find(c => c.nama === cust);
+  const modal = document.getElementById('mo-inv');
+  const editId = modal?.dataset.editId;
+  const oldInv = editId ? cache.invoices?.find(x => x.id === parseInt(editId)) : null;
   const newInv = {
-    no_invoice: 'INV-' + Date.now(),
     customer_nama: cust,
-    customer_tipe: custData?.tipe||null,
-    customer_sistem: custData?.sistem||null,
+    customer_tipe: custData?.tipe ?? oldInv?.customer_tipe ?? null,
+    customer_sistem: custData?.sistem ?? oldInv?.customer_sistem ?? null,
     no_do: document.getElementById('inv-do').value,
     tgl_invoice: document.getElementById('inv-tgl').value || ymdLocal(),
     jatuh_tempo: document.getElementById('inv-jt').value,
     total: parseRp(document.getElementById('inv-total').value)||0,
     status: document.getElementById('inv-status')?.value || 'Pending',
-    sales_pic: document.getElementById('inv-sales-pic')?.value||null
+    sales_pic: document.getElementById('inv-sales-pic')?.value || oldInv?.sales_pic || null
   };
-
-  const modal = document.getElementById('mo-inv');
-  const editId = modal?.dataset.editId;
+  // No faktur = identitas tagihan (udah dicetak / dikirim WA ke customer).
+  // Cuma dibikin waktu faktur baru, JANGAN diganti waktu edit.
+  if(!editId) newInv.no_invoice = 'INV-' + Date.now();
 
   const { error } = editId
     ? await sb.from('invoices').update(newInv).eq('id', parseInt(editId))
@@ -7343,8 +7345,11 @@ async function editInv(id) {
   document.getElementById('inv-jt').value = inv.jatuh_tempo||'';
   document.getElementById('inv-total').value = inv.total||0;
   document.getElementById('inv-status').value = inv.status||'Pending';
+  document.getElementById('inv-do').value = inv.no_do||'';
+  const picEl = document.getElementById('inv-sales-pic');
+  if(picEl) picEl.value = inv.sales_pic||'';
   const modal = document.getElementById('mo-inv');
-  modal.querySelector('.mo-title').textContent = '✏️ Edit Invoice';
+  modal.querySelector('.mo-title').textContent = '✏️ Edit Invoice ' + (inv.no_invoice||'');
   modal.dataset.editId = id;
   openMo('mo-inv');
 }
