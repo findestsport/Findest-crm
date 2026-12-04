@@ -515,7 +515,7 @@ async function loadConfig(){
 }
 
 async function loadProducts(){
-  const{data,error}=await SB.from('products').select('*').eq('status','Aktif').order('brand',{ascending:true});
+  const{data,error}=await SB.from('products').select('id,nama,brand,kategori,harga,satuan,status,foto_url,deskripsi,video_url,stok,sort_order,promo_konsi,promo_bp').eq('status','Aktif').order('brand',{ascending:true});
   if(error){document.getElementById('productGrid').innerHTML='<div class="empty-state"><div class="empty-icon">⚠️</div><p>Gagal load produk. Cek koneksi.</p></div>';return;}
   products=data||[];
   await applyPricing();

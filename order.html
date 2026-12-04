@@ -1137,7 +1137,7 @@ async function loadProducts() {
   try {
     const result = await Promise.race([
       sb.from('products')
-        .select('id,nama,brand,kategori,harga,hpp,foto_url,deskripsi,stok,status,sort_order')
+        .select('id,nama,brand,kategori,harga,foto_url,deskripsi,stok,status,sort_order')
         .eq('status', 'Aktif')
         .order('brand').order('nama'),
       new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 4000))

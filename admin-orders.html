@@ -204,35 +204,27 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 <script>
 const SB=supabase.createClient('https://wuejoxgbtvmlrriwlofk.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1ZWpveGdidHZtbHJyaXdsb2ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyNjY1NTQsImV4cCI6MjA5Mjg0MjU1NH0.nq0xlsuXeJNXtb8SisPQ3Ml5fXNy2vguVRJ8pNFGai0');
 
-let orders=[],filter='pending',soundOn=true,notifOn=false,realtimeChannel=null,adminPin='findest2024';
+let orders=[],filter='pending',soundOn=true,notifOn=false,realtimeChannel=null;
 const fmt=n=>'Rp '+Math.round(n||0).toLocaleString('id-ID');
 const fmtDateTime=d=>{if(!d)return'—';const dt=new Date(d);return dt.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});};
 const fmtRelative=d=>{if(!d)return'—';const dt=new Date(d);const now=Date.now();const diff=Math.floor((now-dt.getTime())/1000);if(diff<60)return diff+' detik yg lalu';if(diff<3600)return Math.floor(diff/60)+' menit yg lalu';if(diff<86400)return Math.floor(diff/3600)+' jam yg lalu';return dt.toLocaleDateString('id-ID',{day:'numeric',month:'short'});};
 
 // ══════ LOGIN GATE ══════
 function checkPin(){
+  // PIN dicek di server (RPC verify_pin) — PIN gak pernah dikirim ke browser, gak ada PIN default.
   const v=(document.getElementById('pinInput').value||'').trim();
   if(!v){showToast('PIN wajib diisi');return;}
-  SB.from('config').select('value').eq('key','admin_pin').maybeSingle().then(({data})=>{
-    const configPin=(data?.value||'').trim();
-    // Kalo PIN udah di-set di config → CUMA itu yang valid. Default cuma buat bootstrap (blm di-set).
-    const validPins = configPin ? [configPin] : [adminPin];
-    if(validPins.includes(v)){
+  SB.rpc('verify_pin',{p_which:'admin_pin',p_pin:v}).then(({data,error})=>{
+    if(!error && data?.ok){
       sessionStorage.setItem('findest_admin_ok','1');
       document.getElementById('gate').classList.add('hidden');
       init();
+    }else if(data?.error==='locked'){
+      showToast('Terlalu banyak percobaan. Coba lagi 15 menit lagi.');
     }else{
-      showToast('PIN salah. Coba lagi.');
+      showToast(error?'Gagal cek PIN (koneksi). Coba lagi.':'PIN salah. Coba lagi.');
     }
-  }).catch(()=>{
-    if(v===adminPin){
-      sessionStorage.setItem('findest_admin_ok','1');
-      document.getElementById('gate').classList.add('hidden');
-      init();
-    }else{
-      showToast('PIN salah. Coba lagi.');
-    }
-  });
+  }).catch(()=>showToast('Gagal cek PIN (koneksi). Coba lagi.'));
 }
 function logoutAdmin(){
   try{ sessionStorage.removeItem('findest_admin_ok'); }catch(e){}
@@ -518,14 +510,15 @@ async function printFakturOrder(orderId) {
   const bankRek = cfg.bank_rekening || '';
   const bankAtas = cfg.bank_atas_nama || '';
   const ppnActive = cfg.faktur_ppn !== 'off';
-  const diskonPerItem = parseInt(cfg.faktur_diskon_per_item) || 15000;
+  // Faktur cetak WAJIB = total tagihan di sistem. Gak ada diskon otomatis.
 
   // Look up related invoice (kalo order udah Selesai + auto-invoice)
   let noFaktur = 'FKT-' + o.id;
   let invStatus = o.status;
+  let invTotal = Number(o.total_nilai) || 0;
   if(o.customer_id) {
-    const { data: inv } = await SB.from('invoices').select('no_invoice,status,jatuh_tempo').eq('order_id', o.id).maybeSingle();
-    if(inv) { noFaktur = inv.no_invoice; invStatus = inv.status; }
+    const { data: inv } = await SB.from('invoices').select('no_invoice,status,jatuh_tempo,total').eq('order_id', o.id).maybeSingle();
+    if(inv) { noFaktur = inv.no_invoice; invStatus = inv.status; if(Number(inv.total) > 0) invTotal = Number(inv.total); }
   }
 
   // Parse produk_json (dari catalog) atau produk text fallback
@@ -534,7 +527,7 @@ async function printFakturOrder(orderId) {
     items = o.produk_json.map(p => {
       const qty = p.qty || 1;
       const harga = p.harga || 0;
-      const diskonItem = diskonPerItem * qty;  // Rp 15rb per unit × qty
+      const diskonItem = 0;
       return {
         nama: `${p.brand||''} ${p.nama||''}`.trim() || 'Item',
         namaOnly: p.nama || '',
@@ -553,10 +546,31 @@ async function printFakturOrder(orderId) {
       harga: 0, diskon: 0, subtotal: 0
     }));
     if(items.length === 1) {
-      items[0].harga = o.total_nilai || 0;
-      items[0].diskon = diskonPerItem;
-      items[0].subtotal = (o.total_nilai||0) - diskonPerItem;
+      items[0].harga = invTotal;
+      items[0].diskon = 0;
+      items[0].subtotal = invTotal;
     }
+  }
+
+  // Samakan rincian dgn total tagihan (sama persis logic printFaktur di index.html):
+  //  • rincian > tagihan → harga barang tetap, selisih tampil sbg Diskon
+  //  • rincian < tagihan → tagihan dibagi proporsional per baris (sisa bulat ke baris terakhir)
+  const itemsSum = items.reduce((s,i)=>s + (i.subtotal||0), 0);
+  const fakturDisesuaikan = invTotal > 0 && items.length > 0 && itemsSum !== invTotal;
+  const fakturDiskon = fakturDisesuaikan && itemsSum > invTotal ? itemsSum - invTotal : 0;
+  if(fakturDisesuaikan && !fakturDiskon) {
+    const bobot = items.map(i => (i.harga||0) * (i.qty||0));
+    const totalBobot = bobot.reduce((a,b)=>a+b, 0);
+    let sisa = invTotal;
+    items.forEach((it, idx) => {
+      const last = idx === items.length - 1;
+      const sub = last ? sisa
+        : Math.round(invTotal * (totalBobot > 0 ? bobot[idx] / totalBobot : 1 / items.length));
+      sisa -= sub;
+      it.subtotal = sub;
+      it.diskon = 0;
+      it.harga = Math.round(sub / (it.qty || 1));
+    });
   }
 
   // Enrich ED from batches (FIFO — earliest expiring active batch per produk_nama)
@@ -600,8 +614,8 @@ async function printFakturOrder(orderId) {
   }
 
   // Total calc
-  const grossSum = items.reduce((s,i)=>s + ((i.harga||0)*(i.qty||0)), 0) || o.total_nilai || 0;
-  const totalDiskon = items.reduce((s,i)=>s + (i.diskon||0), 0);
+  const grossSum = items.reduce((s,i)=>s + (i.subtotal||0) + (i.diskon||0), 0) || invTotal;
+  const totalDiskon = items.reduce((s,i)=>s + (i.diskon||0), 0) + fakturDiskon;
   const subtotal = grossSum - totalDiskon;
   const dpp = ppnActive ? Math.round(subtotal / 1.11) : subtotal;
   const ppn = ppnActive ? subtotal - dpp : 0;
@@ -685,7 +699,7 @@ async function printFakturOrder(orderId) {
       ${o.channel_tipe ? '<div style="margin-top:6px;font-size:9pt;color:#666">Tipe: '+o.channel_tipe+'</div>' : ''}
     </div>
   </div>
-  <div class="no-print" style="text-align:center;font-size:9pt;color:#666;margin-top:8px;font-style:italic">💡 Klik angka <b>Diskon</b> untuk edit sebelum print</div>
+  ${fakturDisesuaikan ? `<div class="no-print" style="margin-top:8px;padding:8px 10px;border:1px solid #d97706;background:#fffbeb;color:#92400e;font-size:9pt;border-radius:6px">⚠️ Harga barang di order (total Rp ${itemsSum.toLocaleString('id-ID')}) beda dari total tagihan (Rp ${invTotal.toLocaleString('id-ID')}). ${fakturDiskon ? `Selisih Rp ${fakturDiskon.toLocaleString('id-ID')} ditampilkan sebagai Diskon` : 'Harga per item disesuaikan'} biar TOTAL = tagihan di sistem. Catatan ini gak ikut ke-print.</div>` : ''}
   <table>
     <thead>
       <tr><th style="width:30px" class="center">No</th><th>Barang</th><th style="width:80px" class="center">Batch</th><th style="width:60px" class="center">ED</th><th style="width:55px" class="center">Qty</th><th style="width:90px" class="center">Harga @</th><th style="width:80px" class="center">Diskon</th><th style="width:100px" class="center">Subtotal</th></tr>
@@ -698,7 +712,7 @@ async function printFakturOrder(orderId) {
         <td class="center">${it.ed && it.ed !== '-' ? new Date(it.ed).toLocaleDateString('id-ID',{year:'2-digit',month:'2-digit'}) : '-'}</td>
         <td class="center">${it.qty} ${it.satuan}</td>
         <td class="num" data-harga="${it.harga||0}">${(it.harga||0).toLocaleString('id-ID')}</td>
-        <td class="num diskon-cell" contenteditable="true" data-row="${i}" oninput="recalcFaktur()" onfocus="this.style.background='#fffbea'" onblur="this.style.background=''">${(it.diskon||0).toLocaleString('id-ID')}</td>
+        <td class="num diskon-cell" data-row="${i}">${(it.diskon||0).toLocaleString('id-ID')}</td>
         <td class="num subtotal-cell" data-row="${i}">${(it.subtotal||0).toLocaleString('id-ID')}</td>
       </tr>`).join('')}
     </tbody>
