@@ -1810,6 +1810,7 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
         <select class="filt" id="promo-filter" onchange="renderPromoTable()">
           <option value="">Semua produk</option>
           <option value="promo">🔥 Yang lagi promo</option>
+          <option value="ed">⚠️ Mau ED (≤90 hari)</option>
         </select>
       </div>
       <div class="tbl-wrap">
@@ -12859,6 +12860,21 @@ async function broadcastPL(ch){
 // ============ PROMO / CLEARANCE ============
 let promoProducts = [];
 let promoMeta = { floor_pct:5, round:500 };
+let promoEdMap = {};
+function _edDays(ed){
+  if(!ed) return null;
+  const d = new Date(ed+'T00:00:00'); if(isNaN(d)) return null;
+  const t = new Date(); t.setHours(0,0,0,0);
+  return Math.round((d - t)/86400000);
+}
+function _promoEdBadge(nama){
+  const dl = _edDays(promoEdMap[nama]);
+  if(dl==null || dl>90) return {html:'', dl:dl};
+  let fg,bg,txt;
+  if(dl<=30){ fg='var(--red)'; bg='rgba(224,67,67,.15)'; txt = dl<0?'⚠️ EXPIRED':(dl===0?'⚠️ ED HARI INI':'⚠️ ED '+dl+'hr'); }
+  else { fg='var(--gold)'; bg='rgba(201,154,46,.15)'; txt='⏳ ED '+dl+'hr'; }
+  return {html:' <span style="display:inline-block;margin-top:3px;font-size:10px;font-weight:700;color:'+fg+';background:'+bg+';padding:1px 6px;border-radius:5px">'+txt+'</span>', dl:dl};
+}
 function promoPageUrl(ch){
   const path = window.location.pathname.replace(/[^/]*$/,'');
   return window.location.origin + path + 'promo.html?ch=' + (ch==='bp'?'bp':'konsi');
@@ -12893,6 +12909,14 @@ async function loadPromoTab(){
   const { data, error } = await sb.from('products').select('id,nama,brand,kategori,hpp,mk_konsi,mk_bp,promo_konsi,promo_bp,status').eq('status','Aktif').order('brand').order('nama');
   if(error){ showToast(error.message,'error'); return; }
   promoProducts = data || [];
+  promoEdMap = {};
+  try{
+    const { data: bats } = await sb.from('batches')
+      .select('produk_nama,expired_date,jumlah_sisa,status')
+      .eq('status','Aktif').gt('jumlah_sisa',0)
+      .order('expired_date',{ascending:true});
+    (bats||[]).forEach(b=>{ if(b.expired_date && !promoEdMap[b.produk_nama]) promoEdMap[b.produk_nama]=b.expired_date; });
+  }catch(e){ console.warn('promo ED map', e); }
   renderPromoTable();
   loadBundles();
 }
@@ -12909,8 +12933,10 @@ function _promoRowCalc(id){
 function renderPromoTable(){
   const q = (document.getElementById('promo-search').value||'').toLowerCase().trim();
   const filt = document.getElementById('promo-filter').value;
-  let rows = promoProducts;
+  let rows = promoProducts.slice();
   if(filt==='promo') rows = rows.filter(p => p.promo_konsi!=null || p.promo_bp!=null);
+  else if(filt==='ed') rows = rows.filter(p => { const dl=_edDays(promoEdMap[p.nama]); return dl!=null && dl<=90; })
+                                   .sort((a,b)=>(_edDays(promoEdMap[a.nama])??9999)-(_edDays(promoEdMap[b.nama])??9999));
   if(q) rows = rows.filter(p => (p.nama+' '+(p.brand||'')).toLowerCase().includes(q));
   document.getElementById('promo-count').textContent = rows.length + ' produk';
   const tb = document.getElementById('tb-promo');
@@ -12918,9 +12944,10 @@ function renderPromoTable(){
   const inS='width:104px;padding:5px 7px;border:1px solid var(--hairline);border-radius:6px;background:var(--surface-1);color:var(--text)';
   const subS='font-size:10px;color:var(--teal-light);font-weight:600;margin-top:2px;min-height:12px';
   tb.innerHTML = rows.map(p=>{
+    const edB = _promoEdBadge(p.nama);
     const noHpp = !p.hpp || p.hpp<=0;
     if(noHpp){
-      return '<tr style="background:rgba(201,154,46,.10)"><td><div style="font-size:10px;color:var(--text-muted)">'+(p.brand||'-')+'</div><div class="fw6">'+(p.nama||'')+'</div></td>'+
+      return '<tr style="background:rgba(201,154,46,.10)"><td><div style="font-size:10px;color:var(--text-muted)">'+(p.brand||'-')+'</div><div class="fw6">'+(p.nama||'')+'</div>'+edB.html+'</td>'+
         '<td colspan="5" style="font-size:12px;color:var(--gold)">⚠️ Isi HPP (modal) dulu di tab Pricelist</td></tr>';
     }
     const nk = plPriceP(p.hpp, (p.mk_konsi??null), plDefaults.konsi);
@@ -12933,7 +12960,8 @@ function renderPromoTable(){
         '<td><input id="'+inId+'" type="text" inputmode="numeric" value="'+(pv!=null?plDot(pv):'')+'" oninput="_promoRowCalc('+p.id+')" onchange="savePromoPrice('+p.id+')" placeholder="≥ '+plDot(floor)+'" style="'+inS+'">'+
         '<div style="'+subS+'" id="'+hId+'">'+(pv!=null?('hemat '+fmt(Math.max(norm-pv,0))):'')+'</div></td>';
     };
-    return '<tr><td><div style="font-size:10px;color:var(--text-muted)">'+(p.brand||'-')+'</div><div class="fw6">'+(p.nama||'')+'</div></td>'+
+    const trBg = (edB.dl!=null && edB.dl<=30) ? ' style="background:rgba(224,67,67,.07)"' : '';
+    return '<tr'+trBg+'><td><div style="font-size:10px;color:var(--text-muted)">'+(p.brand||'-')+'</div><div class="fw6">'+(p.nama||'')+'</div>'+edB.html+'</td>'+
       '<td class="fw6">'+fmt(p.hpp)+'</td>'+
       cell('k',nk,p.promo_konsi)+cell('b',nb,p.promo_bp)+'</tr>';
   }).join('');
