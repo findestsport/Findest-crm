@@ -506,6 +506,63 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
 /* Coin burst */
 .coin{position:fixed;bottom:34%;left:50%;font-size:34px;z-index:9999;pointer-events:none;animation:coinUp 1.5s ease-out forwards;}
 @keyframes coinUp{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0);}18%{opacity:1;}100%{opacity:0;transform:translate(var(--dx,0),-240px) scale(1.15) rotate(var(--dr,360deg));}}
+
+/* ════ UI LAYER · MOBILE NAV (CSS only — buildNav() untouched) ════
+   ≤768px: top bar jadi compact (logo + avatar + keluar), menu modul pindah
+   ke bottom tab bar yang bisa di-swipe. */
+@media (max-width: 768px) {
+  .topnav{
+    padding:0 12px;padding-top:env(safe-area-inset-top);height:calc(56px + env(safe-area-inset-top));
+    overflow:visible;
+    /* backdrop-filter bikin containing block buat child position:fixed → matiin di mobile */
+    backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff;
+  }
+  .logo{margin-right:auto;gap:9px;}
+  .logo-badge-sm{width:32px;height:32px;font-size:12px;}
+  .logo-name{font-size:14px;line-height:1.1;}
+  .logo-ver{display:none;}
+  .nav-right{gap:8px;margin-left:0;}
+  .user-chip{padding:3px;border-radius:9999px;}
+  .user-chip > div:not(.user-avatar){display:none;}
+  .btn-logout{padding:6px 10px;}
+
+  .nav-tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:150;
+    display:flex;flex-wrap:nowrap;gap:0;
+    background:#fff;border-top:1px solid var(--hairline);
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));
+    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    box-shadow:0 -1px 0 rgba(0,0,0,.02);
+  }
+  .nav-tabs::-webkit-scrollbar{display:none;}
+  .nav-tab{
+    flex:0 0 18.5%;min-width:64px;scroll-snap-align:start;
+    flex-direction:column;justify-content:center;gap:3px;
+    padding:6px 2px;min-height:52px;border-radius:10px;
+    font-size:10.5px;font-weight:500;letter-spacing:0;
+  }
+  .nav-tab .nav-ico{width:22px;height:22px;stroke-width:1.8;}
+  .nav-tab:hover{background:transparent;}
+  .nav-tab.active{background:transparent;color:var(--ink);font-weight:700;}
+  .nav-tab.active::after{left:30%;right:30%;top:0;bottom:auto;height:3px;border-radius:0 0 3px 3px;}
+  .nav-tab .nav-badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0;}
+
+  .main{padding-top:calc(56px + env(safe-area-inset-top));padding-bottom:calc(72px + env(safe-area-inset-bottom));}
+  .page{padding:16px 14px;}
+  .pg-header{margin-bottom:20px;}
+  .pg-title{font-size:30px;letter-spacing:-.8px;}
+
+  /* elemen fixed di bawah jangan ketiban bottom bar */
+  .toast,.usave-toast{bottom:calc(80px + env(safe-area-inset-bottom));}
+  .toast{left:12px;right:12px;opacity:0;visibility:hidden;transform:translateY(16px);transition:transform .3s,opacity .3s,visibility .3s;}
+  .toast.show{opacity:1;visibility:visible;transform:translateY(0);}
+
+  /* sub-tab modul: satu baris, swipe ke samping */
+  .ptabs{flex-wrap:nowrap;overflow-x:auto;width:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .ptabs::-webkit-scrollbar{display:none;}
+  .ptab{flex:0 0 auto;white-space:nowrap;padding:8px 12px;font-size:13px;}
+}
 </style>
 </head>
 <body>
