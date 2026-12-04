@@ -46,7 +46,7 @@ repos/products. Organize work by *module/division*, keep the *system* unified.
 | `service-worker.js` | PWA SW. Network-first for HTML, cache-first for assets. |
 | `manifest*.json` | PWA manifests (crm / admin / public). |
 | `sql/phase*.sql` | **Change log / documentation** of DB migrations (phase2 → phase24+). Not auto-applied; migrations go through Supabase MCP. Read these to learn backend history. |
-| `FINDEST-DESIGN.md` | Design-system reference for the **customer-facing** look (Nike-inspired, mono palette). Aspirational for catalog; the CRM admin UI uses its own teal/dark theme. Some business rules there are **outdated** — Section 6 below is current. |
+| `FINDEST-DESIGN.md` | Design-system reference (Nike-inspired, **mono** ink/canvas palette). Applies to **all** pages incl. the CRM: chrome hitam-putih, color only for meaning (green ok / red bad / amber warn / blue info; red price = sale). The colored Findest logo (`logo-findest-mark.png` in headers, full `logo-findest.png` on print letters) is the only brand color. Some business rules there are **outdated** — Section 6 below is current. |
 
 ## 4. CRM modules (`index.html` tabs)
 
@@ -78,6 +78,9 @@ Natural "divisions" for focused sessions: **Pricing & Margin**, **Promo & Market
   - `index.html` / inline scripts: extract inline `<script>` (no `src`) and run `node --check`.
   - Standalone pages (`promo.html`, `pricelist.html`, `catalog.html`): render-test with
     Playwright (Chromium, `--no-sandbox`) over `file://`, stubbing `window.supabase`.
+- **UI layers in `index.html`:** visual overrides live in labelled `/* ════ UI LAYER · … ════ */`
+  blocks at the end of the main `<style>` (mobile nav, mobile readability, mono theme). Prefer adding
+  CSS there over editing the 1.4k inline `style=""` attributes; JS-rendered markup is another division's.
 - **Service worker:** it is network-first for HTML, so HTML/page changes reach users
   on reload **without** a SW bump. Only bump `CACHE_VERSION` / `RUNTIME_CACHE` when a
   cached **asset** (JS lib, icon, image) changes.
