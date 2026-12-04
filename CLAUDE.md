@@ -153,23 +153,49 @@ fully enforce them yet (Finance is building it). Don't assume a rule is already 
 check the code.
 
 ### Two order paths only
-| | **Beli Putus** | **Konsinyasi** |
+| | **Beli Putus** | **Konsinyasi keluar** (Findest titip ke outlet) |
 |---|---|---|
 | Input | Sales → Orders → + Input Order | Sales → Konsinyasi → + Catat Konsinyasi |
-| Payment | Pay now, or **termin max 7 days from faktur date** | Monthly rekap on the **25th** |
-| Faktur | Auto when order becomes `Selesai` | Dated the 25th, **one faktur per outlet** |
-| Due date | faktur date + 7 (hard max) | **5th of the next month** |
-| Lunas | Only after transfer proof (bukti TF) is checked | Same |
-| Revenue (omzet) recognized | On faktur date | On the rekap faktur date (25th) |
+| Who pays | The customer pays Findest | The end buyer at the outlet pays **straight into the PT bank account** |
+| Payment | Pay now, or **termin max 7 days from faktur date** | No invoice to the outlet, so **no piutang** |
+| Faktur | Auto when order becomes `Selesai` | None. Monthly **rekap on the 25th** instead |
+| Lunas | Only after transfer proof (bukti TF) is checked | n/a |
+| Revenue (omzet) recognized | On faktur date | At the rekap (25th), at **retail (ecer) price** × qty sold |
 
-- Konsinyasi titipan (goods placed at a partner) is **inventory, not revenue**. No faktur.
-- Rekap period on the 25th covers sales from the **26th of last month through the 25th of this month**.
-  A late rekap is still dated the 25th, and its due date stays the 5th.
 - "Order dari Konsi" (selling titipan stock to a Beli Putus customer) stays, and follows
   the Beli Putus rules.
 - Ordering via **Catalog QR** and **`order.html`** is to be **closed for now**. Don't build on them.
   Close it in both the DB and the page, so customers never see a fake "order sukses".
 - "Kredit 30 Hari" / "Termin 30 Hari" are legacy labels and are not allowed under these rules.
+
+### Konsinyasi keluar — outlets & monthly rekap
+- Outlets: **10 Fitness Plus** outlets (**owned personally by the owner**: a related party, keep
+  them clearly tagged as own outlets and separate in reports) + **3 partner gyms**:
+  Rai Fitness, Royal Fitness, Yes Fitness.
+- Titipan (goods at an outlet) is **inventory, not revenue**.
+- **Rekap on the 25th** covers sales from the **26th of last month through the 25th of this month**.
+  It is a **reconciliation**, not a bill: qty sold × retail price must match the money that came
+  into the PT account. Flag any gap (missing goods, money not in yet, outlet discount).
+- The "harga ke outlet" (e.g. HYGO Rp 200.000/box) is an internal number only. Revenue is the retail money.
+- **Partner gyms get a share:** Rp 30.000 per HYGO box sold. The rule for other products is not set yet.
+  This is a **cost / payable to the partner** each month, so it must reduce profit. Fitness Plus gets no share.
+- The old "rekap faktur per outlet, due on the 5th" rule is **dropped**.
+
+### Konsinyasi masuk (brands titip ke Findest)
+- Brands: **HYGO** and **Naturally**. The goods belong to the brand while they sit in Findest's
+  warehouse or at an outlet. **No payable until they are sold.**
+- Payable = units sold in the 26–25 period × agreed titip price. **Paid on the 5th–7th of the
+  next month.**
+- HYGO: titip **Rp 150.000/box** (10 sachets), retail **Rp 22.000/sachet** (Rp 220.000/box).
+  Naturally: titip price **not known yet**. Retail stickers: STRONG Chocolate 1 kg Rp 624.000,
+  Vanilla 250 g Rp 234.000.
+- Anti-rugi for these: retail − partner share − titip price must stay above the floor.
+
+### Buying from other suppliers & cost
+- Other suppliers are paid **cash at purchase** (no payable).
+- Suppliers raise prices often (roughly monthly). Cost per unit = the **batch purchase price**
+  (`batches.harga_beli`) of the stock actually sold. Never recompute past margins with today's
+  `products.hpp`.
 
 ### Tax
 Findest is **not PKP**. Faktur must not show PPN/DPP (config `faktur_ppn` = `off`).
