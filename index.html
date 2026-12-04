@@ -1769,6 +1769,13 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
       </div>
     </div>
 
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><div><div class="card-title">🪝 Hook Pembuka</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Kalimat pertama yang kebaca di notif WA, di bawah judul flyer, dan di Data Poster. Angkanya diisi otomatis dari data promo — jangan ketik harga manual.</div></div></div>
+      <div style="font-size:11px;color:var(--text-muted);margin:0 2px 10px">Isian otomatis: <code>{jagoan}</code> produk diskon terbesar · <code>{hemat}</code> · <code>{diskon}</code> · <code>{judul}</code> · <code>{sampai}</code> · <code>{sisa_hari}</code></div>
+      <div id="hook-wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px"></div>
+    </div>
+
     <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;padding:10px 12px;background:var(--surface-1);border-radius:10px;border:1px solid var(--hairline)">
       💡 Ketik <b style="color:var(--text)">Harga Promo</b> di barang yang mau didiskon (kosongin = gak ikut promo). Hemat-nya langsung keitung. Harga promo <b>gak boleh di bawah lantai untung</b> — otomatis ditolak. Barang promo muncul di broadcast + flyer.
     </div>
@@ -12906,6 +12913,7 @@ async function loadPromoTab(){
       document.getElementById('promo-konsi-count').textContent = (m.n_konsi_cust||0)+' customer WA · '+(m.n_konsi||0)+' produk promo';
       document.getElementById('promo-bp-count').textContent = (m.n_bp_cust||0)+' customer WA · '+(m.n_bp||0)+' produk promo';
       _renderPromoFloorInfo();
+      renderHookEditors(m);
     }
   }catch(e){ console.warn('promo load', e); }
   const { data, error } = await sb.from('products').select('id,nama,brand,kategori,hpp,mk_konsi,mk_bp,promo_konsi,promo_bp,status').eq('status','Aktif').order('brand').order('nama');
@@ -13161,6 +13169,91 @@ async function deleteBundle(id){
   await loadBundles(); showToast('✅ Bundle dihapus');
 }
 
+// ============ HOOK PEMBUKA (storytelling) ============
+// Template disimpan per channel di server; placeholder diisi server dari data promo
+// (renderer yang sama dipakai preview, broadcast WA, flyer, Data Poster).
+const PROMO_HOOKS = [
+  { g:'Buat konsumen (flyer di toko)', items:[
+    ['⏳ Hitung mundur',      '⏳ Tinggal {sisa_hari} hari lagi — promo berakhir {sampai}.'],
+    ['💥 Produk jagoan',      '💥 {jagoan} lagi turun harga — hemat {hemat} ({diskon})!'],
+    ['🔥 Stok terbatas',      '🔥 Stok promo terbatas — siapa cepat, dia dapat harga ini.'],
+    ['🎯 Resolusi tahun baru','🎯 Target tahun depan udah dipasang? Mulai dari stok suplemennya — pas lagi promo.'],
+    ['🏋️ Cerita latihan',     '🏋️ Latihan konsisten butuh nutrisi yang konsisten juga. {jagoan} sekarang hemat {hemat}.']
+  ]},
+  { g:'Buat reseller / toko', items:[
+    ['📦 Restock & margin',   '📦 Waktunya restock! {jagoan} turun {hemat}/pcs, margin toko makin tebal.'],
+    ['⏳ Amankan stok',       '⏳ Harga promo cuma sampai {sampai} — amankan stok sebelum ditutup.']
+  ]}
+];
+let hookSaved = { konsi:'', bp:'' };
+const _hookTimers = {};
+function renderHookEditors(meta){
+  const wrap = document.getElementById('hook-wrap'); if(!wrap) return;
+  hookSaved = { konsi:(meta&&meta.hook_konsi)||'', bp:(meta&&meta.hook_bp)||'' };
+  if(!wrap.dataset.built){
+    const opts = '<option value="">— Pilih contoh hook —</option>' + PROMO_HOOKS.map((grp,gi)=>
+      '<optgroup label="'+grp.g+'">'+grp.items.map((it,ii)=>'<option value="'+gi+'.'+ii+'">'+it[0]+'</option>').join('')+'</optgroup>').join('');
+    wrap.innerHTML = ['konsi','bp'].map(ch=>
+      '<div style="border:1px solid var(--hairline);border-radius:10px;padding:10px 12px;background:var(--surface-1)">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">'+
+          '<span class="fw6" style="font-size:13px">'+(ch==='bp'?'🛒 Beli Putus':'🏪 Konsinyasi')+'</span>'+
+          '<span id="hook-st-'+ch+'" style="font-size:10.5px;color:var(--text-muted)"></span></div>'+
+        '<select class="filt" id="hook-pre-'+ch+'" onchange="_hookPreset(\''+ch+'\')" style="width:100%;margin-bottom:6px">'+opts+'</select>'+
+        '<textarea class="fi" id="hook-tpl-'+ch+'" rows="2" maxlength="200" oninput="_hookPreviewSoon(\''+ch+'\')" placeholder="Kosongin = gak pakai hook" style="width:100%;resize:vertical;font-size:12.5px"></textarea>'+
+        '<div id="hook-pv-'+ch+'" style="font-size:12px;margin:6px 0 8px;min-height:18px"></div>'+
+        '<div style="display:flex;justify-content:flex-end"><button class="btn btn-primary" id="hook-save-'+ch+'" onclick="saveHook(\''+ch+'\')" style="font-size:12px;padding:5px 12px">💾 Simpan hook</button></div>'+
+      '</div>').join('');
+    wrap.dataset.built = '1';
+  }
+  ['konsi','bp'].forEach(ch=>{
+    document.getElementById('hook-tpl-'+ch).value = hookSaved[ch];
+    document.getElementById('hook-pre-'+ch).value = '';
+    _hookPreview(ch);
+  });
+}
+function _hookPreset(ch){
+  const v = document.getElementById('hook-pre-'+ch).value; if(!v) return;
+  const [gi,ii] = v.split('.').map(Number);
+  document.getElementById('hook-tpl-'+ch).value = PROMO_HOOKS[gi].items[ii][1];
+  _hookPreview(ch);
+}
+function _hookDirty(ch){
+  const cur = (document.getElementById('hook-tpl-'+ch).value||'').replace(/\s+/g,' ').trim();
+  const st = document.getElementById('hook-st-'+ch);
+  const dirty = cur !== (hookSaved[ch]||'');
+  st.innerHTML = dirty ? '<span style="color:var(--gold)">● belum disimpan</span>' : (hookSaved[ch] ? '✓ tersimpan' : 'belum ada hook');
+}
+function _hookPreviewSoon(ch){ _hookDirty(ch); clearTimeout(_hookTimers[ch]); _hookTimers[ch] = setTimeout(()=>_hookPreview(ch), 400); }
+async function _hookPreview(ch){
+  _hookDirty(ch);
+  const tpl = document.getElementById('hook-tpl-'+ch).value||'';
+  const pv = document.getElementById('hook-pv-'+ch);
+  const { data, error } = await sb.rpc('preview_promo_hook', { p_channel:ch, p_tpl:tpl });
+  if((document.getElementById('hook-tpl-'+ch).value||'') !== tpl) return; // keburu diketik lagi
+  pv.innerHTML = '';
+  if(error || !data){ pv.style.color='var(--red)'; pv.textContent = '❌ '+(error?.message||'Gagal preview'); return; }
+  if(!data.ok){ pv.style.color='var(--red)'; pv.textContent = '❌ '+data.error; return; }
+  if(data.text){
+    pv.style.color='var(--text)';
+    const lb=document.createElement('span'); lb.style.color='var(--text-muted)'; lb.textContent='Jadinya: ';
+    const b=document.createElement('b'); b.textContent=data.text;
+    pv.append(lb,b);
+  } else { pv.style.color='var(--text-muted)'; pv.textContent = (tpl.trim()?'⚠️ ':'')+(data.reason||''); }
+}
+async function saveHook(ch){
+  const btn = document.getElementById('hook-save-'+ch); if(btn.disabled) return;
+  btn.disabled = true; btn.style.opacity = '.6';
+  try{
+    const tpl = document.getElementById('hook-tpl-'+ch).value||'';
+    const { data, error } = await sb.rpc('set_promo_hook', { p_channel:ch, p_tpl:tpl });
+    if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan hook'),'error'); return; }
+    hookSaved[ch] = data.hook||'';
+    document.getElementById('hook-tpl-'+ch).value = hookSaved[ch];
+    await _hookPreview(ch);
+    showToast(hookSaved[ch] ? ('✅ Hook '+(ch==='bp'?'Beli Putus':'Konsi')+' tersimpan') : '✅ Hook dihapus');
+  } finally { btn.disabled = false; btn.style.opacity = ''; }
+}
+
 // ============ DATA POSTER (Canva) ============
 // Sumber angka = RPC yang sama dengan promo.html & broadcast (get_promo / get_promo_bundles),
 // jadi angka di poster Canva = angka yang udah lolos lantai untung di server.
@@ -13173,7 +13266,7 @@ function _posterUntil(meta){
   }
   return '';
 }
-function buildPosterText(ch, meta, rows, bundles){
+function buildPosterText(ch, meta, rows, bundles, hook){
   const label = ch==='bp' ? 'Beli Putus' : 'Konsinyasi';
   const rpd = n => 'Rp '+plDot(n);
   const until = _posterUntil(meta);
@@ -13181,6 +13274,7 @@ function buildPosterText(ch, meta, rows, bundles){
   const L = [];
   L.push('DATA POSTER PROMO — '+label.toUpperCase());
   L.push('Judul      : '+((meta && meta.title) || 'Promo Spesial'));
+  if(hook) L.push('Hook       : '+hook);
   L.push('Berlaku s/d: '+(until || '(belum di-set)'));
   L.push('Diambil    : '+now+' dari CRM Findest');
   L.push('');
@@ -13218,15 +13312,16 @@ function buildPosterText(ch, meta, rows, bundles){
 async function openPosterData(ch){
   const label = ch==='bp' ? 'Beli Putus' : 'Konsinyasi';
   showToast('⏳ Ambil data promo '+label+'...','info');
-  const [m, r, b] = await Promise.all([
+  const [m, r, b, h] = await Promise.all([
     sb.rpc('get_promo_meta'),
     sb.rpc('get_promo', { p_channel: ch }),
-    sb.rpc('get_promo_bundles', { p_channel: ch })
+    sb.rpc('get_promo_bundles', { p_channel: ch }),
+    sb.rpc('get_promo_hook', { p_channel: ch })
   ]);
   const err = r.error || b.error;
   if(err){ showToast('❌ '+err.message,'error'); return; }
   document.getElementById('poster-title').textContent = '🎨 Data Poster Canva — '+label;
-  document.getElementById('poster-text').value = buildPosterText(ch, m.data||{}, r.data||[], b.data||[]);
+  document.getElementById('poster-text').value = buildPosterText(ch, m.data||{}, r.data||[], b.data||[], (h && !h.error) ? h.data : null);
   document.getElementById('mo-poster').classList.add('open');
 }
 function copyPosterData(){
