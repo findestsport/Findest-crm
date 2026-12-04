@@ -7375,7 +7375,8 @@ async function printFaktur(invoiceId) {
   const bankRek = cfg.bank_rekening || '';
   const bankAtas = cfg.bank_atas_nama || '';
   const ppnActive = cfg.faktur_ppn !== 'off';
-  const diskonPerItem = parseInt(cfg.faktur_diskon_per_item) || 15000;
+  // Faktur cetak WAJIB = total tagihan di sistem (inv.total). Gak ada diskon otomatis:
+  // diskon harus udah masuk ke total order/faktur, bukan ditambah di kertas.
 
   // Find related order for produk_json (kalo dari catalog)
   let items = [];
@@ -7385,7 +7386,7 @@ async function printFaktur(invoiceId) {
       items = order.produk_json.map(p => {
         const qty = p.qty || 1;
         const harga = p.harga || 0;
-        const diskonItem = diskonPerItem * qty;
+        const diskonItem = 0;
         return {
           nama: `${p.brand||''} ${p.nama||''}`.trim(),
           namaOnly: p.nama || '',
@@ -7401,7 +7402,30 @@ async function printFaktur(invoiceId) {
   }
   // Fallback: 1 line dari inv.total
   if(!items.length) {
-    items = [{ nama: (inv.no_do || 'Barang'), namaOnly: '', batch: '-', ed: null, qty: 1, satuan: 'pcs', harga: inv.total||0, diskon: diskonPerItem, subtotal: (inv.total||0) - diskonPerItem }];
+    items = [{ nama: (inv.no_do || 'Barang'), namaOnly: '', batch: '-', ed: null, qty: 1, satuan: 'pcs', harga: inv.total||0, diskon: 0, subtotal: inv.total||0 }];
+  }
+
+  // Samakan rincian dgn total tagihan (TOTAL di kertas = inv.total persis).
+  // Harga di produk_json bisa beda dari total order (total diketik terpisah saat input):
+  //  • rincian > tagihan → harga barang tetap, selisihnya tampil sbg Diskon
+  //  • rincian < tagihan → inv.total dibagi proporsional ke tiap baris (sisa bulat ke baris terakhir)
+  const invTotal = Number(inv.total) || 0;
+  const itemsSum = items.reduce((s,i)=>s + (i.subtotal||0), 0);
+  const fakturDisesuaikan = invTotal > 0 && itemsSum !== invTotal;
+  const fakturDiskon = fakturDisesuaikan && itemsSum > invTotal ? itemsSum - invTotal : 0;
+  if(fakturDisesuaikan && !fakturDiskon) {
+    const bobot = items.map(i => (i.harga||0) * (i.qty||0));
+    const totalBobot = bobot.reduce((a,b)=>a+b, 0);
+    let sisa = invTotal;
+    items.forEach((it, idx) => {
+      const last = idx === items.length - 1;
+      const sub = last ? sisa
+        : Math.round(invTotal * (totalBobot > 0 ? bobot[idx] / totalBobot : 1 / items.length));
+      sisa -= sub;
+      it.subtotal = sub;
+      it.diskon = 0;
+      it.harga = Math.round(sub / (it.qty || 1));
+    });
   }
 
   // Enrich ED from batches (FIFO — earliest expiring active batch per produk_nama)
@@ -7436,8 +7460,8 @@ async function printFaktur(invoiceId) {
   const custTelp = cust?.wa || '';
 
   // Calculate PPN 11%
-  const grossSum = items.reduce((s,i)=>s + ((i.harga||0)*(i.qty||0)), 0);
-  const totalDiskon = items.reduce((s,i)=>s + (i.diskon||0), 0);
+  const grossSum = items.reduce((s,i)=>s + (i.subtotal||0) + (i.diskon||0), 0);
+  const totalDiskon = items.reduce((s,i)=>s + (i.diskon||0), 0) + fakturDiskon;
   const subtotal = grossSum - totalDiskon;
   const dpp = ppnActive ? Math.round(subtotal / 1.11) : subtotal;
   const ppn = ppnActive ? subtotal - dpp : 0;
@@ -7534,7 +7558,7 @@ async function printFaktur(invoiceId) {
     </div>
   </div>
 
-  <div class="no-print" style="text-align:center;font-size:9pt;color:#666;margin-top:8px;font-style:italic">💡 Klik angka <b>Diskon</b> untuk edit sebelum print</div>
+  ${fakturDisesuaikan ? `<div class="no-print" style="margin-top:8px;padding:8px 10px;border:1px solid #d97706;background:#fffbeb;color:#92400e;font-size:9pt;border-radius:6px">⚠️ Harga barang di order (total Rp ${itemsSum.toLocaleString('id-ID')}) beda dari total tagihan faktur (Rp ${invTotal.toLocaleString('id-ID')}). ${fakturDiskon ? `Selisih Rp ${fakturDiskon.toLocaleString('id-ID')} ditampilkan sebagai Diskon` : 'Harga per item di faktur ini disesuaikan'} biar TOTAL = tagihan di sistem. Catatan ini gak ikut ke-print.</div>` : ''}
   <table>
     <thead>
       <tr>
@@ -7556,7 +7580,7 @@ async function printFaktur(invoiceId) {
         <td class="center">${it.ed && it.ed !== '-' ? new Date(it.ed).toLocaleDateString('id-ID',{year:'2-digit',month:'2-digit'}) : '-'}</td>
         <td class="center">${it.qty} ${it.satuan}</td>
         <td class="num" data-harga="${it.harga||0}">${(it.harga||0).toLocaleString('id-ID')}</td>
-        <td class="num diskon-cell" contenteditable="true" data-row="${i}" oninput="recalcFaktur()" onfocus="this.style.background='#fffbea'" onblur="this.style.background=''">${(it.diskon||0).toLocaleString('id-ID')}</td>
+        <td class="num diskon-cell" data-row="${i}">${(it.diskon||0).toLocaleString('id-ID')}</td>
         <td class="num subtotal-cell" data-row="${i}">${(it.subtotal||0).toLocaleString('id-ID')}</td>
       </tr>`).join('')}
     </tbody>

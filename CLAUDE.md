@@ -148,6 +148,70 @@ WhatsApp messages, and in chat. The DB helper `_rp(n)` and the UI `plDot(n)` do 
 - Explain trade-offs in plain language, recommend a clear option, then build on his "gas".
 - Verify before claiming done (run the checks in §5); show real results, don't hand-wave.
 
+## 10. Finance & Order rules (owner-approved, Dec 2026)
+
+Business rules set by Fazar for 2027. Owned by the **Finance** division session; other
+divisions must not change these flows. **Status: target rules.** The system does *not*
+fully enforce them yet (Finance is building it). Don't assume a rule is already enforced:
+check the code.
+
+### Two order paths only
+| | **Beli Putus** | **Konsinyasi keluar** (Findest titip ke outlet) |
+|---|---|---|
+| Input | Sales → Orders → + Input Order | Sales → Konsinyasi → + Catat Konsinyasi |
+| Who pays | The customer pays Findest | The end buyer at the outlet pays **straight into the PT bank account** |
+| Payment | Pay now, or **termin max 7 days from faktur date** | No invoice to the outlet, so **no piutang** |
+| Faktur | Auto when order becomes `Selesai` | None. Monthly **rekap on the 25th** instead |
+| Lunas | Only after transfer proof (bukti TF) is checked | n/a |
+| Revenue (omzet) recognized | On faktur date | At the rekap (25th), at **retail (ecer) price** × qty sold |
+
+- "Order dari Konsi" (selling titipan stock to a Beli Putus customer) stays, and follows
+  the Beli Putus rules.
+- Ordering via **Catalog QR** and **`order.html`** is to be **closed for now**. Don't build on them.
+  Close it in both the DB and the page, so customers never see a fake "order sukses".
+- "Kredit 30 Hari" / "Termin 30 Hari" are legacy labels and are not allowed under these rules.
+
+### Konsinyasi keluar — outlets & monthly rekap
+- Outlets: **10 Fitness Plus** outlets (**owned personally by the owner**: a related party, keep
+  them clearly tagged as own outlets and separate in reports) + **3 partner gyms**:
+  Rai Fitness, Royal Fitness, Yes Fitness.
+- Titipan (goods at an outlet) is **inventory, not revenue**.
+- **Rekap on the 25th** covers sales from the **26th of last month through the 25th of this month**.
+  It is a **reconciliation**, not a bill: qty sold × retail price must match the money that came
+  into the PT account. Flag any gap (missing goods, money not in yet, outlet discount).
+- The "harga ke outlet" (e.g. HYGO Rp 200.000/box) is an internal number only. Revenue is the retail money.
+- **Partner gyms get a share:** Rp 30.000 per HYGO box sold. The rule for other products is not set yet.
+  This is a **cost / payable to the partner** each month, so it must reduce profit. Fitness Plus gets no share.
+- The old "rekap faktur per outlet, due on the 5th" rule is **dropped**.
+
+### Konsinyasi masuk (brands titip ke Findest)
+- Brands: **HYGO** and **Naturally**. The goods belong to the brand while they sit in Findest's
+  warehouse or at an outlet. **No payable until they are sold.**
+- Payable = units sold in the 26–25 period × agreed titip price. **Paid on the 5th–7th of the
+  next month.**
+- HYGO: titip **Rp 150.000/box** (10 sachets), retail **Rp 22.000/sachet** (Rp 220.000/box).
+  Naturally: titip price **not known yet**. Retail stickers: STRONG Chocolate 1 kg Rp 624.000,
+  Vanilla 250 g Rp 234.000.
+- Anti-rugi for these: retail − partner share − titip price must stay above the floor.
+
+### Buying from other suppliers & cost
+- Other suppliers are paid **cash at purchase** (no payable).
+- Suppliers raise prices often (roughly monthly). Cost per unit = the **batch purchase price**
+  (`batches.harga_beli`) of the stock actually sold. Never recompute past margins with today's
+  `products.hpp`.
+
+### Tax
+Findest is **not PKP**. Faktur must not show PPN/DPP (config `faktur_ppn` = `off`).
+Do not turn it back on without Fazar's OK.
+
+### Frozen simulation data — DO NOT TOUCH
+The Nov 2026 orders/invoices/payments (and konsinyasi titipan) are a **simulation run on
+the owner's personal capital** to map 2027. Treat them as **read-only**: don't edit, relink,
+"fix", cancel or delete them. Use them only to test new logic (compute, compare, report).
+- **Don't use the Settings → Reset button.** Its archive step silently drops `payments`
+  (it reads the wrong column names) and never archives `konsinyasi`/`batches`, and then
+  the wipe runs anyway. Closing the simulation for 2027 needs a separate, verified procedure.
+
 ---
 
 _One ERP, many divisions, one handbook. Keep this file current._
