@@ -145,6 +145,44 @@ WhatsApp messages, and in chat. The DB helper `_rp(n)` and the UI `plDot(n)` do 
 - Explain trade-offs in plain language, recommend a clear option, then build on his "gas".
 - Verify before claiming done (run the checks in §5); show real results, don't hand-wave.
 
+## 10. Finance & Order rules (owner-approved, Dec 2026)
+
+Business rules set by Fazar for 2027. Owned by the **Finance** division session; other
+divisions must not change these flows. **Status: target rules.** The system does *not*
+fully enforce them yet (Finance is building it). Don't assume a rule is already enforced:
+check the code.
+
+### Two order paths only
+| | **Beli Putus** | **Konsinyasi** |
+|---|---|---|
+| Input | Sales → Orders → + Input Order | Sales → Konsinyasi → + Catat Konsinyasi |
+| Payment | Pay now, or **termin max 7 days from faktur date** | Monthly rekap on the **25th** |
+| Faktur | Auto when order becomes `Selesai` | Dated the 25th, **one faktur per outlet** |
+| Due date | faktur date + 7 (hard max) | **5th of the next month** |
+| Lunas | Only after transfer proof (bukti TF) is checked | Same |
+| Revenue (omzet) recognized | On faktur date | On the rekap faktur date (25th) |
+
+- Konsinyasi titipan (goods placed at a partner) is **inventory, not revenue**. No faktur.
+- Rekap period on the 25th covers sales from the **26th of last month through the 25th of this month**.
+  A late rekap is still dated the 25th, and its due date stays the 5th.
+- "Order dari Konsi" (selling titipan stock to a Beli Putus customer) stays, and follows
+  the Beli Putus rules.
+- Ordering via **Catalog QR** and **`order.html`** is to be **closed for now**. Don't build on them.
+  Close it in both the DB and the page, so customers never see a fake "order sukses".
+- "Kredit 30 Hari" / "Termin 30 Hari" are legacy labels and are not allowed under these rules.
+
+### Tax
+Findest is **not PKP**. Faktur must not show PPN/DPP (config `faktur_ppn` = `off`).
+Do not turn it back on without Fazar's OK.
+
+### Frozen simulation data — DO NOT TOUCH
+The Nov 2026 orders/invoices/payments (and konsinyasi titipan) are a **simulation run on
+the owner's personal capital** to map 2027. Treat them as **read-only**: don't edit, relink,
+"fix", cancel or delete them. Use them only to test new logic (compute, compare, report).
+- **Don't use the Settings → Reset button.** Its archive step silently drops `payments`
+  (it reads the wrong column names) and never archives `konsinyasi`/`batches`, and then
+  the wipe runs anyway. Closing the simulation for 2027 needs a separate, verified procedure.
+
 ---
 
 _One ERP, many divisions, one handbook. Keep this file current._
