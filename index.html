@@ -1787,6 +1787,7 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn btn-ghost" onclick="openPromoPage('konsi')">👁️ Flyer</button>
           <button class="btn btn-ghost" onclick="copyPromoLink('konsi')">🔗 Copy link</button>
+          <button class="btn btn-ghost" onclick="openPosterData('konsi')">🎨 Data Poster</button>
           <button class="btn btn-primary" onclick="broadcastPromo('konsi')">📢 Broadcast</button>
         </div>
       </div>
@@ -1796,6 +1797,7 @@ select.filt:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn btn-ghost" onclick="openPromoPage('bp')">👁️ Flyer</button>
           <button class="btn btn-ghost" onclick="copyPromoLink('bp')">🔗 Copy link</button>
+          <button class="btn btn-ghost" onclick="openPosterData('bp')">🎨 Data Poster</button>
           <button class="btn btn-primary" onclick="broadcastPromo('bp')">📢 Broadcast</button>
         </div>
       </div>
@@ -13159,6 +13161,81 @@ async function deleteBundle(id){
   await loadBundles(); showToast('✅ Bundle dihapus');
 }
 
+// ============ DATA POSTER (Canva) ============
+// Sumber angka = RPC yang sama dengan promo.html & broadcast (get_promo / get_promo_bundles),
+// jadi angka di poster Canva = angka yang udah lolos lantai untung di server.
+function _posterPct(normal, harga){ return normal>0 ? Math.round((normal-harga)/normal*100) : 0; }
+function _posterUntil(meta){
+  if(meta && meta.until_txt) return meta.until_txt;
+  if(meta && meta.until){
+    const d = new Date(meta.until+'T00:00:00');
+    if(!isNaN(d)) return d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  }
+  return '';
+}
+function buildPosterText(ch, meta, rows, bundles){
+  const label = ch==='bp' ? 'Beli Putus' : 'Konsinyasi';
+  const rpd = n => 'Rp '+plDot(n);
+  const until = _posterUntil(meta);
+  const now = new Date().toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const L = [];
+  L.push('DATA POSTER PROMO — '+label.toUpperCase());
+  L.push('Judul      : '+((meta && meta.title) || 'Promo Spesial'));
+  L.push('Berlaku s/d: '+(until || '(belum di-set)'));
+  L.push('Diambil    : '+now+' dari CRM Findest');
+  L.push('');
+  const B = (bundles||[]).slice();
+  if(B.length){
+    const TIPE={combo:'Combo Clearance',tebus:'Tebus Murah',gratis:'Beli X Gratis Y',paket:'Paket Hemat'};
+    L.push('== PAKET ('+B.length+') ==');
+    B.forEach((b,i)=>{
+      const items=(b.items||[]).map(it=>(it.nama||'')+' x'+it.qty+(it.is_bonus?' (GRATIS)':'')).join(' + ');
+      const hemat = (b.hemat!=null) ? b.hemat : Math.max((b.total_normal||0)-(b.harga||0),0);
+      const pct = _posterPct(b.total_normal||0, b.harga||0);
+      L.push((i+1)+'. ['+(TIPE[b.tipe]||'Paket')+'] '+(b.nama||''));
+      L.push('   Isi    : '+items);
+      L.push('   Normal : '+rpd(b.total_normal)+'  →  PROMO '+rpd(b.harga));
+      L.push('   HEMAT '+rpd(hemat)+(pct>0?('  (-'+pct+'%)'):''));
+    });
+    L.push('');
+  }
+  const R = (rows||[]).slice().sort((a,b)=>_posterPct(b.harga_normal,b.harga_promo)-_posterPct(a.harga_normal,a.harga_promo));
+  if(R.length){
+    L.push('== PRODUK ('+R.length+') — urut diskon terbesar, no.1 = jagoan ==');
+    R.forEach((r,i)=>{
+      const hemat = (r.hemat!=null) ? r.hemat : Math.max((r.harga_normal||0)-(r.harga_promo||0),0);
+      const pct = _posterPct(r.harga_normal, r.harga_promo);
+      L.push((i+1)+'. '+(r.brand?(r.brand+' — '):'')+(r.nama||'')+(r.satuan?(' ('+r.satuan+')'):''));
+      L.push('   Normal : '+rpd(r.harga_normal)+'  →  PROMO '+rpd(r.harga_promo));
+      L.push('   HEMAT '+rpd(hemat)+(pct>0?('  (-'+pct+'%)'):''));
+    });
+    L.push('');
+  }
+  if(!B.length && !R.length) L.push('(Belum ada promo aktif di channel '+label+'.)');
+  L.push('Flyer: '+promoPageUrl(ch));
+  return L.join('\n');
+}
+async function openPosterData(ch){
+  const label = ch==='bp' ? 'Beli Putus' : 'Konsinyasi';
+  showToast('⏳ Ambil data promo '+label+'...','info');
+  const [m, r, b] = await Promise.all([
+    sb.rpc('get_promo_meta'),
+    sb.rpc('get_promo', { p_channel: ch }),
+    sb.rpc('get_promo_bundles', { p_channel: ch })
+  ]);
+  const err = r.error || b.error;
+  if(err){ showToast('❌ '+err.message,'error'); return; }
+  document.getElementById('poster-title').textContent = '🎨 Data Poster Canva — '+label;
+  document.getElementById('poster-text').value = buildPosterText(ch, m.data||{}, r.data||[], b.data||[]);
+  document.getElementById('mo-poster').classList.add('open');
+}
+function copyPosterData(){
+  const ta = document.getElementById('poster-text');
+  const txt = ta.value||'';
+  (navigator.clipboard?.writeText(txt) || Promise.reject()).then(()=>showToast('📋 Data poster tercopy'))
+    .catch(()=>{ ta.focus(); ta.select(); try{ document.execCommand('copy'); showToast('📋 Data poster tercopy'); }catch(e){ showToast('Select teksnya terus copy manual ya','error'); } });
+}
+
 async function loadMargin() {
   // Presets dari config (kalo ada)
   try {
@@ -14438,6 +14515,19 @@ function dcEditCust() {
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
         <button class="btn btn-ghost" onclick="closeMo('mo-bundle')">Batal</button>
         <button class="btn btn-primary" onclick="saveBundle()">💾 Simpan Bundle</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mo" id="mo-poster">
+  <div class="mo-box">
+    <div class="mo-h"><div class="mo-title" id="poster-title">🎨 Data Poster Canva</div><button class="mo-x" onclick="closeMo('mo-poster')">×</button></div>
+    <div class="mo-b">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Angka di bawah diambil dari data promo yang sama dengan flyer &amp; broadcast — udah lolos lantai untung. Ketik angka di Canva <b>persis</b> kayak di sini, atau paste ke Claude buat diisiin ke desain.</div>
+      <textarea id="poster-text" class="fi" readonly style="width:100%;min-height:320px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.45;white-space:pre-wrap"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button class="btn btn-ghost" onclick="closeMo('mo-poster')">Tutup</button>
+        <button class="btn btn-primary" onclick="copyPosterData()">📋 Copy</button>
       </div>
     </div>
   </div>
