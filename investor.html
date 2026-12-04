@@ -403,24 +403,21 @@ const SB=supabase.createClient('https://wuejoxgbtvmlrriwlofk.supabase.co','eyJhb
 const fmt=n=>'Rp '+Math.round(n||0).toLocaleString('id-ID');
 const fmtShort=n=>{n=n||0;if(n>=1e9)return 'Rp '+(n/1e9).toFixed(1)+'M';if(n>=1e6)return 'Rp '+(n/1e6).toFixed(1)+'jt';if(n>=1e3)return 'Rp '+(n/1e3).toFixed(0)+'rb';return 'Rp '+n};
 
-let investorPin='findest2026';
-async function loadPin(){
-  try{
-    const {data}=await SB.from('config').select('value').eq('key','investor_pin').maybeSingle();
-    if(data?.value) investorPin=data.value;
-  }catch(e){}
-}
-loadPin();
-
-function checkPin(){
+// PIN dicek di server (RPC verify_pin) — PIN gak pernah dikirim ke browser.
+async function checkPin(){
   const v=(document.getElementById('pinInput')?.value||'').trim();
-  if(v===investorPin){
+  const msg=document.getElementById('gateMsg');
+  if(!v){ msg.textContent='PIN wajib diisi.'; return; }
+  let res=null;
+  try{ const {data,error}=await SB.rpc('verify_pin',{p_which:'investor_pin',p_pin:v}); if(!error) res=data; }catch(e){}
+  if(res?.ok){
     try{sessionStorage.setItem('findest_investor','1');}catch(e){}
     document.getElementById('gate').style.display='none';
     document.getElementById('content').style.display='';
     loadDashboard();
   }else{
-    document.getElementById('gateMsg').textContent='PIN salah. Coba lagi.';
+    msg.textContent = res?.error==='locked' ? 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.'
+      : res ? 'PIN salah. Coba lagi.' : 'Gagal cek PIN (koneksi). Coba lagi.';
   }
 }
 function investorLogout(){
