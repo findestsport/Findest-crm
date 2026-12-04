@@ -99,6 +99,17 @@ Natural "divisions" for focused sessions: **Pricing & Margin**, **Promo & Market
 - The CRM is the **brain** that computes safe prices. If a price is copied out to an
   external tool (e.g. a Canva poster), it must still match the CRM's floor-guarded number.
 
+### Canva workflow (Promo & Marketing)
+- The Canva account is on the **Free plan**: no Bulk Create, no Brand Kit, no Brand
+  Templates / autofill. CSV image URLs would not fill images anyway. Don't build on those.
+- Source of poster numbers = CRM **Promo tab → 🎨 Data Poster** (per channel). It reads
+  `get_promo_meta` / `get_promo` / `get_promo_bundles`, the same RPCs as `promo.html` and
+  broadcast, so the numbers are already floor-guarded.
+- To fill a design: `copy-design` the base poster (never edit the original), then
+  `edit-design` with `find_and_replace_text`, show the preview, and commit only after
+  Fazar approves. Every price on the poster must match Data Poster exactly.
+- Existing base design: "Poster Promo NATARU FINDEST SPORT" (A4 794×1123, 1 paket + 2 produk).
+
 ### Formatting rule (user-mandated)
 Always write money with **thousand-separator dots**: `Rp 1.234.567` — in the UI, in
 WhatsApp messages, and in chat. The DB helper `_rp(n)` and the UI `plDot(n)` do this.
