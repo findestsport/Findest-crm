@@ -18,6 +18,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script>if(window.gsap&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){gsap.globalTimeline.timeScale(1000);}</script>
 <style>
 /* ═══════════════════════════════════════════════════════════════
    FINDEST — Nike DNA design system
@@ -50,12 +51,12 @@ body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-size
 @media(max-width:640px){.cust-banner{font-size:11px;padding:8px 16px}.cust-banner-sub{display:none}}
 
 /* ══════ UTILITY BAR (Nike top strip) ══════ */
-.util-bar{background:var(--soft-cloud);height:30px;display:flex;justify-content:flex-end;align-items:center;padding:0 20px;gap:16px;font-size:11px;font-weight:500;color:var(--ink)}
+.util-bar{background:var(--soft-cloud);height:32px;display:flex;justify-content:flex-end;align-items:center;padding:0 20px;gap:16px;font-size:12px;font-weight:500;color:var(--ink)}
 .util-bar .sep{color:var(--mute)}
-@media(max-width:480px){.util-bar{gap:12px;font-size:10px;padding:0 16px}}
+@media(max-width:480px){.util-bar{gap:12px;font-size:12px;padding:0 16px}}
 
 /* ══════ NAVBAR ══════ */
-.navbar{position:sticky;top:0;z-index:100;background:var(--canvas);border-bottom:1px solid var(--hairline-soft);padding:0 16px;transition:box-shadow .3s,background .3s}
+.navbar{position:sticky;top:0;z-index:100;background:var(--canvas);border-bottom:1px solid var(--hairline-soft);padding:0 16px;transition:box-shadow .2s,background-color .2s}
 .navbar.scrolled{box-shadow:0 4px 20px rgba(0,0,0,.04)}
 .nav-inner{max-width:1440px;margin:0 auto;display:flex;align-items:center;height:56px;gap:12px}
 .nav-brand{display:flex;align-items:center;flex-shrink:0;text-decoration:none}
@@ -78,9 +79,9 @@ body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-size
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:35%;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.5) 100%);z-index:1}
 .hero-inner{max-width:1440px;margin:0 auto;padding:24px 20px 32px;height:100%;display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:2}
 .hero-deco{display:none}
-.hero-label{display:inline-flex;align-items:center;gap:8px;color:var(--canvas);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;opacity:.85;align-self:flex-start}
+.hero-label{display:inline-flex;align-items:center;gap:8px;color:var(--canvas);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;opacity:.85;align-self:flex-start}
 .hero-label svg{width:12px;height:12px;fill:var(--canvas)}
-.hero-title{font-family:var(--font-display);font-size:clamp(56px,15vw,128px);font-weight:500;line-height:.88;letter-spacing:-.01em;text-transform:uppercase;color:var(--canvas);margin:0}
+.hero-title{font-family:var(--font-display);font-size:clamp(56px,15vw,128px);font-weight:500;line-height:1.12;letter-spacing:-.01em;text-transform:uppercase;color:var(--canvas);margin:0}
 .hero-title br{display:block}
 .hero-title span{color:var(--canvas)}
 .hero-desc{font-size:13px;line-height:1.55;color:rgba(255,255,255,.75);max-width:340px;margin-top:14px;font-weight:400}
@@ -92,14 +93,14 @@ body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-size
 .stats{background:var(--canvas);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);padding:32px 16px}
 .stats-inner{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .stat-item{text-align:left}
-.stat-num{font-family:var(--font-display);font-size:clamp(40px,8vw,72px);font-weight:500;line-height:1;color:var(--ink);letter-spacing:-.005em}
-.stat-label{font-size:11px;font-weight:500;color:var(--mute);text-transform:uppercase;letter-spacing:.02em;margin-top:6px}
+.stat-num{font-family:var(--font-display);font-size:clamp(40px,8vw,72px);font-weight:500;line-height:1.1;color:var(--ink);letter-spacing:-.005em}
+.stat-label{font-size:12px;font-weight:500;color:var(--mute);text-transform:uppercase;letter-spacing:.02em;margin-top:6px}
 
 /* ══════ FILTERS ══════ */
 .filters{background:var(--canvas);padding:16px 0;position:sticky;top:56px;z-index:50;border-bottom:1px solid var(--hairline-soft)}
 .filters-inner{max-width:1440px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 16px 4px;-webkit-overflow-scrolling:touch}
 .filters-inner::-webkit-scrollbar{display:none}
-.filter-btn{flex:0 0 auto;padding:8px 18px;background:var(--canvas);color:var(--ink);border:1px solid var(--hairline);border-radius:var(--r-lg);font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .25s cubic-bezier(.16,1,.3,1);line-height:1.2}
+.filter-btn{flex:0 0 auto;padding:8px 18px;background:var(--canvas);color:var(--ink);border:1px solid var(--hairline);border-radius:var(--r-lg);font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:transform .2s cubic-bezier(.16,1,.3,1),opacity .2s cubic-bezier(.16,1,.3,1),background-color .15s,color .15s,border-color .15s;line-height:1.2}
 .filter-btn:hover{border-color:var(--ink)}
 .filter-btn.active{background:var(--ink);color:var(--canvas);border-color:var(--ink)}
 
@@ -278,6 +279,31 @@ textarea.form-input{resize:vertical;font-family:var(--font);min-height:56px}
 .hero-label,.hero-title,.hero-desc,.hero-chips{opacity:0}
 .stat-item{opacity:0}
 .section-head{opacity:0}
+
+/* ══════ UI LAYER · VECTORLAB UX ══════ */
+.hero-chips{gap:8px 20px;margin-top:24px}
+.hero-chip{background:none;color:var(--canvas);padding:0;font-size:14px;font-weight:400;gap:8px} /* fakta statis = teks + ikon, bukan pill */
+.hero-chip svg{fill:var(--canvas) !important}
+body{line-height:1.5}
+.brand-pill{background:none;border:none;padding:0;top:12px;left:12px;font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--ink)} /* metadata = teks biasa, bukan pill */
+.stok-badge{font-size:12px;top:12px;right:12px}
+.filter-btn{min-height:44px;padding:0 16px}
+.pcard-add{height:44px;margin-top:12px}
+.nav-cart{width:44px;height:44px}
+.nav-search{height:44px}
+.nav-search:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.nav-search input{height:100%}
+.nav-brand{min-height:44px}
+.nav-search input::-webkit-search-cancel-button{display:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.nav-search input:focus-visible{outline:none}
+[data-tip]{position:relative}
+@media (hover:hover){[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;background:var(--ink);color:var(--canvas);font:500 12px var(--font);padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:200}}
+[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;background:var(--ink);color:var(--canvas);font:500 12px var(--font);padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:200}
+.pskel{aspect-ratio:3/4;background:linear-gradient(90deg,#f0f0f0,#f7f7f7,#f0f0f0);background-size:200% 100%;animation:pskel 1.2s infinite}
+@keyframes pskel{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -302,15 +328,15 @@ textarea.form-input{resize:vertical;font-family:var(--font);min-height:56px}
 <!-- ══════ NAVBAR ══════ -->
 <nav class="navbar">
   <div class="nav-inner">
-    <a class="nav-brand" href="#">
+    <a class="nav-brand" href="#" aria-label="Findest Sport — ke atas">
       <img class="nav-logo-img" src="logo-findest-mark.png" alt="Findest Sport">
     </a>
     <div class="nav-search">
       <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input type="text" id="searchInput" placeholder="Cari produk, brand, flavor..." oninput="filterProducts()">
+      <input type="search" id="searchInput" aria-label="Cari produk" placeholder="Cari produk, brand, flavor..." oninput="filterProducts()">
       <button class="nav-clear" id="clearBtn" onclick="clearSearch()">&#10005;</button>
     </div>
-    <button class="nav-cart" onclick="openCart()">
+    <button class="nav-cart" onclick="openCart()" aria-label="Buka keranjang" data-tip="Buka keranjang">
       <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
       <div class="nav-cart-badge" id="navBadge">0</div>
     </button>
@@ -377,7 +403,7 @@ textarea.form-input{resize:vertical;font-family:var(--font);min-height:56px}
   <div class="section-count" id="secCount"></div>
 </div>
 <div class="product-grid" id="productGrid">
-  <div class="empty-state"><div class="empty-icon">&#8987;</div><p>Memuat produk...</p></div>
+  <div class="pskel" aria-hidden="true"></div><div class="pskel" aria-hidden="true"></div><div class="pskel" aria-hidden="true"></div><div class="pskel" aria-hidden="true"></div><span class="sr-only" role="status">Memuat produk…</span>
 </div>
 
 <!-- ══════ CART FAB (Mobile) ══════ -->
@@ -1010,38 +1036,38 @@ function showToast(msg){const t=document.getElementById('toast');t.textContent=m
 gsap.registerPlugin(ScrollTrigger);
 
 // ══════ GSAP: Hero entrance timeline ══════
-const heroTL = gsap.timeline({ delay: 0.2 });
+const heroTL = gsap.timeline();
 heroTL
-  .to('.hero-label', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0)
-  .to('.hero-title', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.4')
-  .to('.hero-desc', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.5')
-  .to('.hero-chips', { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, '-=0.3');
+  .to('.hero-label', { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0)
+  .to('.hero-title', { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 0.03)
+  .to('.hero-desc', { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.06)
+  .to('.hero-chips', { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.09);
 
-gsap.set(['.hero-label','.hero-title','.hero-desc','.hero-chips'], { y: 20 });
+gsap.set(['.hero-label','.hero-title','.hero-desc','.hero-chips'], { y: 8 });
 
 // ══════ GSAP: Stats counter + reveal ══════
 gsap.to('.stat-item', {
-  opacity: 1, y: 0, stagger: 0.12, duration: 0.7, ease: 'power2.out',
+  opacity: 1, y: 0, stagger: 0.03, duration: 0.3, ease: 'power2.out',
   scrollTrigger: { trigger: '.stats', start: 'top 85%' },
   onStart: function() {
     document.querySelectorAll('.stat-num').forEach(el => {
       const target = parseInt(el.textContent);
       if (isNaN(target)) return;
       gsap.from(el, {
-        textContent: 0, duration: 1.5, ease: 'power2.out', snap: { textContent: 1 },
+        textContent: 0, duration: 0.3, ease: 'power2.out', snap: { textContent: 1 },
         onUpdate: function() { el.textContent = Math.round(parseFloat(el.textContent)); }
       });
     });
   }
 });
-gsap.set('.stat-item', { y: 20 });
+gsap.set('.stat-item', { y: 8 });
 
 // ══════ GSAP: Section header ══════
 gsap.to('.section-head', {
-  opacity: 1, y: 0, duration: 0.6, ease: 'power2.out',
+  opacity: 1, y: 0, duration: 0.2, ease: 'power2.out',
   scrollTrigger: { trigger: '.section-head', start: 'top 90%' }
 });
-gsap.set('.section-head', { y: 15 });
+gsap.set('.section-head', { y: 8 });
 
 // ══════ GSAP: Navbar scroll ══════
 ScrollTrigger.create({
@@ -1064,8 +1090,8 @@ function animateCards() {
         const colIdx = idx % cols;
         gsap.to(card, {
           opacity: 1, y: 0,
-          duration: 0.5,
-          delay: colIdx * 0.06,
+          duration: 0.2,
+          delay: colIdx * 0.03,
           ease: 'power2.out',
           overwrite: true
         });
@@ -1090,10 +1116,10 @@ const _origUpdateFab = updateFab;
 updateFab = function() {
   _origUpdateFab();
   const badge = document.getElementById('navBadge');
-  gsap.fromTo(badge, { scale: 1.4 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' });
+  gsap.fromTo(badge, { scale: 1.2 }, { scale: 1, duration: 0.2, ease: 'power2.out' });
   const fab = document.getElementById('cartFab');
   if (fab.classList.contains('show')) {
-    gsap.fromTo(fab, { scale: 0.96 }, { scale: 1, duration: 0.35, ease: 'back.out(1.5)' });
+    gsap.fromTo(fab, { scale: 0.98 }, { scale: 1, duration: 0.15, ease: 'power2.out' });
   }
 };
 
@@ -1105,7 +1131,7 @@ setCat = function(cat, btn) {
     opacity: 0, y: 8, duration: 0.15, ease: 'power2.in',
     onComplete: () => {
       _origSetCat(cat, btn);
-      gsap.fromTo(grid, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' });
+      gsap.fromTo(grid, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' });
     }
   });
 };
@@ -1117,10 +1143,10 @@ showToast = function(msg) {
   t.textContent = msg;
   gsap.killTweensOf(t);
   gsap.fromTo(t,
-    { opacity: 0, y: 20 },
-    { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out',
+    { opacity: 0, y: 8 },
+    { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out',
       onComplete: () => {
-        gsap.to(t, { opacity: 0, y: -10, delay: 2, duration: 0.3, ease: 'power2.in' });
+        gsap.to(t, { opacity: 0, y: -8, delay: 2, duration: 0.15, ease: 'power2.in' });
       }
     }
   );
@@ -1134,7 +1160,7 @@ openOverlay = function(id) {
   overlay.classList.add('open');
   gsap.fromTo(sheet,
     { y: '100%' },
-    { y: '0%', duration: 0.4, ease: 'power3.out' }
+    { y: '0%', duration: 0.3, ease: 'power2.out' }
   );
 };
 
