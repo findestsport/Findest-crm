@@ -624,6 +624,75 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
   .kpi-val{font-size:22px;}
 }
 
+/* ════ UI LAYER · FINANCE INVOICE (ringkasan, filter, tabel, menu ⋯) ════
+   Mono: hitam-putih. Merah = telat, oranye = JT ≤3 hari, hijau = lunas. */
+#f-inv .ico,.inv-menu .ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.inv-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+.inv-card{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;border:1px solid var(--hairline,#E5E5E5);border-radius:16px;padding:16px 18px;font:inherit;color:#111;cursor:pointer;transition:border-color .15s;}
+.inv-card:hover:not(:disabled){border-color:#111;}
+.inv-card:disabled{cursor:default;}
+.inv-card.on{border-color:#111;box-shadow:inset 0 0 0 1px #111;}
+.inv-card-l{font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;}
+.inv-card-v{font-size:24px;font-weight:700;letter-spacing:-.8px;font-variant-numeric:tabular-nums;}
+.inv-card-s{font-size:12.5px;color:var(--text-muted);}
+.inv-card.is-bad .inv-card-v,.inv-card.is-bad .inv-card-s{color:var(--red);}
+.inv-card.is-warn .inv-card-s{color:var(--gold);}
+.inv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+.inv-bar + .card{margin-top:14px;}
+.inv-search{display:flex;align-items:center;gap:8px;flex:1 1 280px;min-width:0;background:#fff;border:1px solid var(--hairline,#E5E5E5);border-radius:9999px;padding:0 14px;height:40px;color:var(--text-muted);}
+.inv-search:focus-within{border-color:#111;color:#111;}
+.inv-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:14px;color:#111;height:100%;}
+.inv-range{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--hairline,#E5E5E5);border-radius:9999px;padding:0 6px 0 14px;height:40px;}
+.inv-range:focus-within{border-color:#111;}
+.inv-range-lbl{font-size:12px;font-weight:600;color:var(--text-muted);margin-right:4px;white-space:nowrap;}
+.inv-range input{border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:#111;width:128px;padding:4px;}
+.inv-range-sep{color:var(--text-muted);}
+.inv-chips{display:flex;gap:2px;background:#fff;border:1px solid var(--hairline,#E5E5E5);border-radius:9999px;padding:3px;height:40px;}
+.inv-chip{border:0;background:transparent;border-radius:9999px;padding:0 14px;font:inherit;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;}
+.inv-chip:hover{color:#111;}
+.inv-chip.on{background:#111;color:#fff;}
+.inv-reset{border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--text-muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0 6px;height:40px;}
+.inv-reset:hover{color:#111;}
+.inv-exports{margin-left:auto;display:flex;gap:8px;}
+.inv-exports .btn{display:inline-flex;align-items:center;gap:6px;height:40px;}
+#tbl-inv .th-sort:not(.sort-asc):not(.sort-desc)::after{content:' \2195\FE0E';opacity:.35;font-size:11px;}
+#tbl-inv .inv-num{text-align:right;}
+#tbl-inv td{vertical-align:middle;}
+.inv-no{white-space:nowrap;}
+.inv-no .mono{font-size:12.5px;color:#111;font-weight:600;}
+.inv-exp{background:none;border:0;color:var(--text-muted);cursor:pointer;font-size:10px;padding:4px 6px 4px 0;}
+.inv-tier{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:1px 6px;border:1px solid currentColor;border-radius:9999px;color:var(--red);font-size:10px;font-weight:700;vertical-align:middle;}
+.inv-tier .ico{width:10px;height:10px;}
+.inv-cust{color:#111;font-weight:600;min-width:150px;}
+.inv-date,.inv-jt{color:var(--text-muted);white-space:nowrap;}
+.inv-jt-bad,.inv-jt-warn{white-space:nowrap;font-weight:600;}
+.inv-jt-bad{color:var(--red);}
+.inv-jt-warn{color:var(--gold);}
+.inv-jt-note{display:block;font-size:11px;font-weight:600;margin-top:2px;}
+.inv-total{color:#111;font-weight:700;white-space:nowrap;}
+.inv-total.is-bad{color:var(--red);}
+.inv-act-h{text-align:right;}
+.inv-act-row{display:flex;gap:6px;justify-content:flex-end;align-items:center;}
+.inv-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9999px;border:1px solid var(--hairline,#E5E5E5);background:#fff;color:#111;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.inv-btn:hover{border-color:#111;}
+.inv-btn-main{background:#111;border-color:#111;color:#fff;}
+.inv-btn-main:hover{background:#2B2B2B;}
+.inv-more,.inv-ic{width:34px;padding:0;justify-content:center;}
+.inv-menu{position:fixed;z-index:9999;min-width:200px;background:#fff;border:1px solid #E5E5E5;border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.12);}
+.inv-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;color:#111;text-align:left;cursor:pointer;}
+.inv-menu button:hover,.inv-menu button:focus-visible{background:#F5F5F5;outline:0;}
+.inv-menu button.danger{color:var(--red);}
+.inv-menu hr{border:0;border-top:1px solid #EEE;margin:4px 6px;}
+@media (max-width: 1100px){
+  .inv-sum{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #tbl-inv th,#tbl-inv td{padding-left:10px;padding-right:10px;}
+}
+@media (max-width: 600px){
+  .inv-card-v{font-size:19px;}
+  .inv-range{flex:1 1 100%;}
+  .inv-chips{overflow-x:auto;}
+}
+
 </style>
 </head>
 <body>
@@ -1434,24 +1503,31 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
     <button class="ptab" onclick="ftab('f-rekap',this);loadRekapKas()">💰 Rekap Kas</button>
   </div>
   <div id="f-inv">
-    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
-      <input type="search" class="filt" id="inv-filter-search" oninput="renderInvoices()" placeholder="🔍 No Faktur / Nominal / Customer" style="min-width:260px;flex:1"/>
-      <input type="date" class="filt" id="inv-filter-from" onchange="renderInvoices()" style="max-width:150px"/>
-      <span style="color:var(--text-muted);font-size:12px">s/d</span>
-      <input type="date" class="filt" id="inv-filter-to" onchange="renderInvoices()" style="max-width:150px"/>
-      <select class="filt" id="inv-filter-status" onchange="renderInvoices()">
-        <option value="">Semua Status</option>
-        <option value="Belum Bayar">Belum Bayar</option>
-        <option value="Lunas">Lunas</option>
-        <option value="Overdue">Overdue</option>
-      </select>
-      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('inv-filter-search').value='';document.getElementById('inv-filter-from').value='';document.getElementById('inv-filter-to').value='';document.getElementById('inv-filter-status').value='';renderInvoices()">Reset</button>
-      <div style="margin-left:auto;display:flex;gap:8px">
-        <button class="btn btn-ghost" onclick="exportInvoicesCSV()">📥 Export CSV</button>
-        <button class="btn btn-primary btn-sm" onclick="openExportRekap()">📊 Export Rekap Bulanan</button>
+    <div class="inv-sum" id="inv-summary" aria-live="polite"></div>
+    <div class="inv-bar">
+      <label class="inv-search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="inv-filter-search" oninput="renderInvoices()" placeholder="Cari no faktur, nominal, customer" aria-label="Cari invoice"/></label>
+      <div class="inv-range" title="Filter tanggal faktur">
+        <span class="inv-range-lbl">Tgl faktur</span>
+        <input type="date" id="inv-filter-from" onchange="renderInvoices()" aria-label="Dari tanggal"/>
+        <span class="inv-range-sep">–</span>
+        <input type="date" id="inv-filter-to" onchange="renderInvoices()" aria-label="Sampai tanggal"/>
       </div>
     </div>
-    <div class="card"><div class="tbl-wrap"><table id="tbl-inv"><thead><tr><th data-tbl="inv" data-col="no_invoice" class="th-sort">No.Invoice ↕</th><th data-tbl="inv" data-col="customer_nama" class="th-sort">Customer ↕</th><th data-tbl="inv" data-col="tgl_invoice" class="th-sort">Tgl ↕</th><th data-tbl="inv" data-col="jatuh_tempo" class="th-sort">JT ↕</th><th data-tbl="inv" data-col="total" class="th-sort">Total ↕</th><th data-tbl="inv" data-col="status" class="th-sort">Status ↕</th><th>Aksi</th></tr></thead><tbody id="tb-inv"><tr><td colspan="6"><div class="empty"><div class="spinner"></div></div></td></tr></tbody></table></div></div>
+    <div class="inv-bar">
+      <input type="hidden" id="inv-filter-status" value=""/>
+      <div class="inv-chips" role="group" aria-label="Filter status">
+        <button type="button" class="inv-chip on" data-st="" onclick="setInvStatus('')">Semua</button>
+        <button type="button" class="inv-chip" data-st="Pending" onclick="setInvStatus('Pending')">Pending</button>
+        <button type="button" class="inv-chip" data-st="Overdue" onclick="setInvStatus('Overdue')">Telat</button>
+        <button type="button" class="inv-chip" data-st="Lunas" onclick="setInvStatus('Lunas')">Lunas</button>
+      </div>
+      <button type="button" class="inv-reset" onclick="resetInvFilter()">Reset</button>
+      <div class="inv-exports">
+        <button class="btn btn-ghost btn-sm" onclick="exportInvoicesCSV()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openExportRekap()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17V11"/><path d="M13 17V7"/><path d="M18 17v-4"/></svg>Export rekap bulanan</button>
+      </div>
+    </div>
+    <div class="card"><div class="tbl-wrap"><table id="tbl-inv"><thead><tr><th data-tbl="inv" data-col="no_invoice" class="th-sort">No.Invoice</th><th data-tbl="inv" data-col="customer_nama" class="th-sort">Customer</th><th data-tbl="inv" data-col="tgl_invoice" class="th-sort">Tgl</th><th data-tbl="inv" data-col="jatuh_tempo" class="th-sort">JT</th><th data-tbl="inv" data-col="total" class="th-sort inv-num">Total</th><th data-tbl="inv" data-col="status" class="th-sort">Status</th><th class="inv-act-h">Aksi</th></tr></thead><tbody id="tb-inv"><tr><td colspan="7"><div class="empty"><div class="spinner"></div></div></td></tr></tbody></table></div></div>
   </div>
   <div id="f-exp" style="display:none">
     <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
@@ -4352,6 +4428,7 @@ const renderOrders = renderOrd;
 
 function renderInv() {
   const tbody = document.getElementById('tb-inv');
+  renderInvSummary(ymdLocal());
   if(!cache.invoices.length) {
     tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">📄</div><div class="empty-txt">Belum ada invoice</div></div></td></tr>`;
     return;
@@ -4390,36 +4467,122 @@ function renderInv() {
     return;
   }
 
-  // Compute aging & reminder badge for each
   tbody.innerHTML = filtered.map(inv=>{
     const invDrag = `data-id="${inv.id}" data-table="invoices" class="drag-row"`;
-    const isOverdue = inv.status !== 'Lunas' && inv.jatuh_tempo && inv.jatuh_tempo < today;
-    const aging = isOverdue ? Math.floor((new Date(today) - new Date(inv.jatuh_tempo)) / 86400000) : 0;
+    const isLunas = inv.status === 'Lunas';
+    const sisa = (!isLunas && inv.jatuh_tempo) ? invHariKe(today, inv.jatuh_tempo) : null; // negatif = telat
+    const isOverdue = sisa !== null && sisa < 0;
+    const isDekat = sisa !== null && sisa >= 0 && sisa <= 3;
     const tier = inv.last_reminder_tier || 0;
     const tierBadge = (isOverdue && tier>0)
-      ? `<span title="Reminder terakhir: T${tier} pada ${inv.last_reminder_sent||'-'}" style="display:inline-block;margin-left:4px;padding:1px 5px;border-radius:3px;background:${tier===3?'#7f1d1d':tier===2?'#78350f':'#365314'};color:#fff;font-size:9px;font-weight:600">🔔T${tier}</span>`
+      ? `<span class="inv-tier" title="Reminder terakhir: T${tier} pada ${inv.last_reminder_sent||'-'}">${invIco('bell')}T${tier}</span>`
       : '';
+    const jtCls = isOverdue ? 'inv-jt-bad' : isDekat ? 'inv-jt-warn' : 'inv-jt';
+    const jtNote = isOverdue ? `telat ${-sisa} hari` : isDekat ? (sisa===0 ? 'hari ini' : `${sisa} hari lagi`) : '';
+    const stCls = isOverdue ? 'bad' : isLunas ? 'ok' : 'warn';
+    const stTxt = isOverdue ? 'Telat' : (inv.status||'-');
     const invItems = (cache.orders||[]).find(o => o.id === inv.order_id)?.produk_json || [];
+    const aksiUtama = !isLunas
+      ? `<button class="inv-btn inv-btn-main" onclick="openLunasModal(${inv.id})">${invIco('check')}Lunas</button>`
+        + (isOverdue ? `<button class="inv-btn inv-ic" onclick="sendManualReminder(${inv.id})" title="Kirim WA reminder ke customer" aria-label="Kirim WA reminder ke ${inv.customer_nama}">${invIco('bell')}</button>` : '')
+      : (inv.bukti_tf_url ? `<button class="inv-btn" onclick="invMenuAct(${inv.id},'bukti')" title="Lihat bukti transfer">${invIco('receipt')}Bukti</button>` : '');
     return `
     <tr ${invDrag}>
-      <td class="mono c-teal" style="white-space:nowrap"><button onclick="toggleDetailRow('inv-det-${inv.id}',this)" title="Lihat rincian barang" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:11px;padding:0 5px 0 0">▶</button>${inv.no_invoice}${tierBadge}</td>
-      <td class="fw6">${inv.customer_nama}</td>
-      <td>${inv.tgl_invoice}</td>
-      <td class="${isOverdue?'c-red':'c-gold'}">${inv.jatuh_tempo}${isOverdue?' <span style="font-size:10px">('+aging+'d)</span>':''}</td>
-      <td class="mono fw6 ${isOverdue?'c-red':'c-gold'}">${fmt(inv.total)}</td>
-      <td><span class="s s-${isOverdue?'bad':inv.status==='Lunas'?'ok':'warn'}">${isOverdue?'Overdue':inv.status}</span></td>
-      <td style="display:flex;gap:4px;flex-wrap:wrap">
-        <button class="btn btn-sm btn-ghost" onclick="printFaktur(${inv.id})" title="Cetak Faktur">🖨️</button>
-        ${inv.status!=='Lunas'?'<button class="btn btn-sm btn-ghost" style="color:var(--green);font-size:10px" onclick="openLunasModal('+inv.id+')">✅Lunas</button>':''}
-        ${inv.bukti_tf_url?'<button class="btn btn-sm btn-ghost" style="color:var(--teal);font-size:10px" onclick="lihatBuktiTf(\''+inv.bukti_tf_url+'\')" title="Lihat bukti transfer">🧾 Lihat bukti</button>':''}
-        ${isOverdue?'<button class="btn btn-sm btn-ghost" style="color:var(--gold);font-size:10px" onclick="sendManualReminder('+inv.id+')" title="Kirim WA Reminder ke customer">🔔Ingatkan</button>':''}
-        <button class="btn btn-sm btn-ghost" onclick="editInv(${inv.id})">✏️</button>
-        <button class="btn btn-sm btn-danger" onclick="deleteInv(${inv.id})">🗑️</button>
-      </td>
+      <td class="inv-no"><button class="inv-exp" onclick="toggleDetailRow('inv-det-${inv.id}',this)" title="Lihat rincian barang" aria-label="Lihat rincian barang">▶</button><span class="mono">${inv.no_invoice}</span>${tierBadge}</td>
+      <td class="inv-cust">${inv.customer_nama}</td>
+      <td class="inv-date">${invTgl(inv.tgl_invoice)}</td>
+      <td class="${jtCls}">${invTgl(inv.jatuh_tempo)}${jtNote?`<span class="inv-jt-note">${jtNote}</span>`:''}</td>
+      <td class="inv-num inv-total${isOverdue?' is-bad':''}">${fmt(inv.total)}</td>
+      <td><span class="s s-${stCls}">${stTxt}</span></td>
+      <td class="inv-act"><div class="inv-act-row">${aksiUtama}<button class="inv-btn inv-more" onclick="invMenu(${inv.id},this)" aria-label="Aksi lain untuk ${inv.no_invoice}" title="Aksi lain">${invIco('more')}</button></div></td>
     </tr>
     <tr id="inv-det-${inv.id}" style="display:none"><td colspan="7" style="background:var(--surface-2);padding:12px 16px">${fmtBreakdown(invItems, inv.total, inv.no_invoice)}</td></tr>
   `;}).join('');
 }
+
+// ── Finance › Invoice: helper tampilan (ringkasan, chip filter, menu ⋯) ──
+const INV_ICONS = {
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6"/><path d="M16 12h-6"/><path d="M12 16h-2"/>',
+  more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
+};
+function invIco(k){ return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${INV_ICONS[k]||''}</svg>`; }
+function invHariKe(dari, ke){ return Math.round((new Date(ke+'T00:00:00') - new Date(dari+'T00:00:00')) / 86400000); }
+function invTgl(d){
+  if(!d) return '-';
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d); if(!m) return d;
+  const bln = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+m[2]-1];
+  return `${+m[3]} ${bln} ${m[1]}`;
+}
+function renderInvSummary(today){
+  const el = document.getElementById('inv-summary'); if(!el) return;
+  const all = cache.invoices || [];
+  const bulan = today.slice(0,7);
+  let belum=0,nBelum=0,telat=0,nTelat=0,minggu=0,nMinggu=0,lunas=0,nLunas=0;
+  all.forEach(inv=>{
+    const t = Number(inv.total)||0;
+    if(inv.status === 'Lunas'){
+      if((inv.tgl_lunas||'').slice(0,7) === bulan){ lunas+=t; nLunas++; }
+      return;
+    }
+    belum+=t; nBelum++;
+    if(!inv.jatuh_tempo) return;
+    const sisa = invHariKe(today, inv.jatuh_tempo);
+    if(sisa < 0){ telat+=t; nTelat++; }
+    else if(sisa <= 7){ minggu+=t; nMinggu++; }
+  });
+  const st = document.getElementById('inv-filter-status')?.value || '';
+  const card = (key, label, val, sub, tone) => `<button type="button" class="inv-card${tone?' '+tone:''}${key!==null&&st===key?' on':''}" ${key!==null?`onclick="setInvStatus('${key}')"`:'disabled'}><span class="inv-card-l">${label}</span><span class="inv-card-v">${fmt(val)}</span><span class="inv-card-s">${sub}</span></button>`;
+  el.innerHTML =
+      card('Pending', 'Belum dibayar', belum, `${nBelum} faktur`, '')
+    + card('Overdue', 'Telat bayar', telat, nTelat ? `${nTelat} faktur lewat JT` : 'Aman, gak ada yang telat', nTelat ? 'is-bad' : '')
+    + card(null, 'Jatuh tempo 7 hari', minggu, `${nMinggu} faktur`, nMinggu ? 'is-warn' : '')
+    + card('Lunas', 'Lunas bulan ini', lunas, `${nLunas} faktur`, '');
+}
+function setInvStatus(v){
+  const el = document.getElementById('inv-filter-status'); if(el) el.value = v;
+  document.querySelectorAll('#f-inv .inv-chip').forEach(c => c.classList.toggle('on', c.dataset.st === v));
+  renderInvoices();
+}
+function resetInvFilter(){
+  ['inv-filter-search','inv-filter-from','inv-filter-to'].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+  setInvStatus('');
+}
+function invMenuClose(){ document.getElementById('inv-menu')?.remove(); }
+function invMenu(id, btn){
+  const open = document.getElementById('inv-menu');
+  invMenuClose();
+  if(open && open.dataset.id === String(id)) return;
+  const inv = (cache.invoices||[]).find(i => i.id === id); if(!inv) return;
+  const m = document.createElement('div');
+  m.id = 'inv-menu'; m.className = 'inv-menu'; m.dataset.id = id; m.setAttribute('role','menu');
+  m.innerHTML =
+      `<button role="menuitem" onclick="invMenuAct(${id},'print')">${invIco('print')}Cetak faktur</button>`
+    + `<button role="menuitem" onclick="invMenuAct(${id},'edit')">${invIco('edit')}Edit invoice</button>`
+    + (inv.bukti_tf_url ? `<button role="menuitem" onclick="invMenuAct(${id},'bukti')">${invIco('receipt')}Lihat bukti transfer</button>` : '')
+    + `<hr><button role="menuitem" class="danger" onclick="invMenuAct(${id},'hapus')">${invIco('trash')}Hapus invoice</button>`;
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect();
+  const top = (r.bottom + 6 + m.offsetHeight > window.innerHeight) ? r.top - m.offsetHeight - 6 : r.bottom + 6;
+  m.style.top = Math.max(8, top) + 'px';
+  m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, window.innerWidth - m.offsetWidth - 8)) + 'px';
+  m.querySelector('button')?.focus();
+}
+function invMenuAct(id, act){
+  invMenuClose();
+  const inv = (cache.invoices||[]).find(i => i.id === id); if(!inv) return;
+  if(act==='print') printFaktur(id);
+  else if(act==='edit') editInv(id);
+  else if(act==='bukti') lihatBuktiTf(inv.bukti_tf_url);
+  else if(act==='hapus') deleteInv(id);
+}
+document.addEventListener('click', e => { if(!e.target.closest('#inv-menu') && !e.target.closest('.inv-more')) invMenuClose(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') invMenuClose(); });
+window.addEventListener('scroll', invMenuClose, true);
 const renderInvoices = renderInv;
 
 function renderEmp() {
