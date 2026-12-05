@@ -1086,7 +1086,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
         <select class="filt" id="snap-picker" style="max-width:180px" onchange="loadHistorySnapshot()">
           <option value="">Pilih bulan...</option>
         </select>
-        <button class="btn btn-ghost btn-sm" onclick="takeSnapshotNow()" title="Save snapshot bulan ini">💾 Snap Now</button>
+        <button class="btn btn-ghost btn-sm" onclick="takeSnapshotNow()" title="Save snapshot bulan ini">💾 Simpan snapshot</button>
         <button class="btn btn-primary btn-sm" onclick="openHistoricalDetail()" title="Search per-transaksi detail semua zaman">🔍 Cari Detail</button>
       </div>
     </div>
@@ -1809,8 +1809,8 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:9px 11px;background:var(--surface-1);border-radius:10px;border:1px solid var(--hairline)">
       <span style="font-size:12px;color:var(--text-muted)">🧪 Test dulu ke nomor pribadi:</span>
       <input id="pl-test-num" class="search" placeholder="08xxxxxxxx" style="width:150px">
-      <button class="btn btn-ghost" onclick="testBroadcastPL('konsi')">Test Konsi</button>
-      <button class="btn btn-ghost" onclick="testBroadcastPL('bp')">Test Beli Putus</button>
+      <button class="btn btn-ghost" onclick="testBroadcastPL('konsi')">Kirim tes Konsi</button>
+      <button class="btn btn-ghost" onclick="testBroadcastPL('bp')">Kirim tes Beli Putus</button>
     </div>
 
     <!-- Broadcast -->
@@ -1901,8 +1901,8 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:9px 11px;background:var(--surface-1);border-radius:10px;border:1px solid var(--hairline)">
       <span style="font-size:12px;color:var(--text-muted)">🧪 Test dulu ke nomor pribadi:</span>
       <input id="promo-test-num" class="search" placeholder="08xxxxxxxx" style="width:150px">
-      <button class="btn btn-ghost" onclick="testBroadcastPromo('konsi')">Test Konsi</button>
-      <button class="btn btn-ghost" onclick="testBroadcastPromo('bp')">Test Beli Putus</button>
+      <button class="btn btn-ghost" onclick="testBroadcastPromo('konsi')">Kirim tes Konsi</button>
+      <button class="btn btn-ghost" onclick="testBroadcastPromo('bp')">Kirim tes Beli Putus</button>
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px">
@@ -1910,9 +1910,9 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
         <div class="card-title">🏪 Konsinyasi</div>
         <div style="font-size:12px;color:var(--text-muted);margin:4px 0" id="promo-konsi-count">—</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-          <button class="btn btn-ghost" onclick="openPromoPage('konsi')">👁️ Flyer</button>
+          <button class="btn btn-ghost" onclick="openPromoPage('konsi')">👁️ Lihat flyer</button>
           <button class="btn btn-ghost" onclick="copyPromoLink('konsi')">🔗 Copy link</button>
-          <button class="btn btn-ghost" onclick="openPosterData('konsi')">🎨 Data Poster</button>
+          <button class="btn btn-ghost" onclick="openPosterData('konsi')">🎨 Lihat data poster</button>
           <button class="btn btn-primary" onclick="broadcastPromo('konsi')">📢 Broadcast</button>
         </div>
       </div>
@@ -1920,9 +1920,9 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
         <div class="card-title">🛒 Beli Putus</div>
         <div style="font-size:12px;color:var(--text-muted);margin:4px 0" id="promo-bp-count">—</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-          <button class="btn btn-ghost" onclick="openPromoPage('bp')">👁️ Flyer</button>
+          <button class="btn btn-ghost" onclick="openPromoPage('bp')">👁️ Lihat flyer</button>
           <button class="btn btn-ghost" onclick="copyPromoLink('bp')">🔗 Copy link</button>
-          <button class="btn btn-ghost" onclick="openPosterData('bp')">🎨 Data Poster</button>
+          <button class="btn btn-ghost" onclick="openPosterData('bp')">🎨 Lihat data poster</button>
           <button class="btn btn-primary" onclick="broadcastPromo('bp')">📢 Broadcast</button>
         </div>
       </div>
@@ -2009,7 +2009,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
           <label class="fl">Brand</label>
           <div style="display:flex;gap:6px;align-items:center">
             <select class="fi" id="ap-brand" style="flex:1"></select>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="promptAddBrand('ap-brand')" style="padding:8px 12px;flex-shrink:0">+ Brand</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="promptAddBrand('ap-brand')" style="padding:8px 12px;flex-shrink:0">+ Tambah brand</button>
           </div>
         </div>
         <div class="fg">
@@ -2060,7 +2060,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
           <label class="fl">Brand</label>
           <div style="display:flex;gap:6px;align-items:center">
             <select class="fi" id="ep-brand" style="flex:1"></select>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="promptAddBrand('ep-brand')" style="padding:8px 12px;flex-shrink:0">+ Brand</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="promptAddBrand('ep-brand')" style="padding:8px 12px;flex-shrink:0">+ Tambah brand</button>
           </div>
         </div>
         <div class="fg">
@@ -3003,7 +3003,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
               <div id="ord-produk-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:999;background:var(--surface2);border:1px solid var(--border);border-radius:8px;max-height:220px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.4)"></div>
             </div>
             <input class="fi" type="number" id="ord-produk-qty" placeholder="Qty" style="width:70px" min="1" value="1"/>
-            <button class="btn btn-ghost" onclick="addProdukToOrder()" style="flex-shrink:0;padding:8px 12px">+ Add</button>
+            <button class="btn btn-ghost" onclick="addProdukToOrder()" style="flex-shrink:0;padding:8px 12px">+ Tambah</button>
           </div>
         </div>
         <input type="hidden" id="ord-produk"/>
@@ -3121,7 +3121,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
           </div>
           <input class="fi" type="number" id="po-produk-qty" placeholder="Qty" style="width:70px" min="1" value="1"/>
           <input class="fi" type="number" id="po-produk-harga" placeholder="Harga beli/unit" style="flex:1;min-width:100px"/>
-          <button class="btn btn-ghost" onclick="addPOItem()" style="flex-shrink:0">+ Add</button>
+          <button class="btn btn-ghost" onclick="addPOItem()" style="flex-shrink:0">+ Tambah</button>
         </div>
         <input type="hidden" id="po-items-data"/>
       </div>
@@ -3191,7 +3191,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
             <div id="del-produk-dd" class="search-dd-box"></div>
           </div>
           <input class="fi" type="number" id="del-produk-qty" value="1" min="1" style="width:60px"/>
-          <button class="btn btn-primary btn-sm" onclick="addProdukToDelivery()" style="white-space:nowrap;padding:8px 14px">+ Add</button>
+          <button class="btn btn-primary btn-sm" onclick="addProdukToDelivery()" style="white-space:nowrap;padding:8px 14px">+ Tambah</button>
         </div>
         <input type="hidden" id="del-produk"/>
       </div>
@@ -4036,6 +4036,14 @@ document.addEventListener('input', function(e) {
   }
 });
 
+// Konfirmasi hapus yang nyebut jenis + nama data, biar gak salah hapus.
+function konfirmasiHapus(jenis, nama, catatan) {
+  const label = nama ? jenis+' "'+nama+'"' : jenis+' ini';
+  return confirm('Hapus '+label+'?'+(catatan ? '\n\n'+catatan : '')+'\n\nData yang dihapus gak bisa dikembalikan.');
+}
+function cariById(list, id) {
+  return (list||[]).find(x => String(x.id) === String(id));
+}
 function showToast(msg, type='success', duration) {
   const t = document.getElementById('toast');
   const icon = type==='error' ? '❌ ' : type==='warn' ? '⚠️ ' : '✅ ';
@@ -4334,7 +4342,7 @@ function renderOrd() {
       </select></td>
       <td style="display:flex;gap:4px">
         <button class="btn btn-sm btn-ghost" onclick="editOrd(${o.id})">✏️</button>
-        <button class="btn btn-sm btn-ghost" style="color:var(--teal);font-size:10px" onclick="createInvoiceFromOrder(${o.id})">📄Invoice</button>
+        <button class="btn btn-sm btn-ghost" style="color:var(--teal);font-size:10px" onclick="createInvoiceFromOrder(${o.id})">📄 Buat invoice</button>
         <button class="btn btn-sm btn-danger" onclick="deleteOrd(${o.id})">🗑️</button>
       </td>
     </tr>
@@ -4403,7 +4411,7 @@ function renderInv() {
       <td style="display:flex;gap:4px;flex-wrap:wrap">
         <button class="btn btn-sm btn-ghost" onclick="printFaktur(${inv.id})" title="Cetak Faktur">🖨️</button>
         ${inv.status!=='Lunas'?'<button class="btn btn-sm btn-ghost" style="color:var(--green);font-size:10px" onclick="openLunasModal('+inv.id+')">✅Lunas</button>':''}
-        ${inv.bukti_tf_url?'<button class="btn btn-sm btn-ghost" style="color:var(--teal);font-size:10px" onclick="lihatBuktiTf(\''+inv.bukti_tf_url+'\')" title="Lihat bukti transfer">🧾Bukti</button>':''}
+        ${inv.bukti_tf_url?'<button class="btn btn-sm btn-ghost" style="color:var(--teal);font-size:10px" onclick="lihatBuktiTf(\''+inv.bukti_tf_url+'\')" title="Lihat bukti transfer">🧾 Lihat bukti</button>':''}
         ${isOverdue?'<button class="btn btn-sm btn-ghost" style="color:var(--gold);font-size:10px" onclick="sendManualReminder('+inv.id+')" title="Kirim WA Reminder ke customer">🔔Ingatkan</button>':''}
         <button class="btn btn-sm btn-ghost" onclick="editInv(${inv.id})">✏️</button>
         <button class="btn btn-sm btn-danger" onclick="deleteInv(${inv.id})">🗑️</button>
@@ -5284,7 +5292,8 @@ function editDel(id) {
 async function deleteDelFromModal() {
   const id = parseInt(document.getElementById('del-edit-id').value);
   if (!id) return;
-  if (!confirm('Hapus delivery order ini?')) return;
+  const dHapus = cariById(cache.deliveries, id);
+  if (!konfirmasiHapus('delivery order', dHapus?.no_do)) return;
   const { error } = await sb.from('deliveries').delete().eq('id', id);
   if (!error) {
     closeMo('mo-del');
@@ -5819,6 +5828,7 @@ async function loadRekap() {
 // ════════════════════════════════════════════
 // NOTICE BOARD
 // ════════════════════════════════════════════
+let noticesCache = [];
 async function loadNotices() {
   const divF = document.getElementById('ntc-filter-div')?.value || '';
   const katF = document.getElementById('ntc-filter-kat')?.value || '';
@@ -5837,6 +5847,7 @@ async function loadNotices() {
   const { data: reads } = await sb.from('notice_reads').select('notice_id').eq('user_email', currentUser.email);
   const readIds = new Set((reads||[]).map(r=>r.notice_id));
 
+  noticesCache = data;
   const katEmoji = {urgent:'🔴',info:'🔵',reminder:'🟡',achievement:'🟣'};
   container.innerHTML = data.map(n => {
     const isRead = readIds.has(n.id);
@@ -5873,7 +5884,7 @@ async function markRead(noticeId) {
 }
 
 async function deleteNotice(noticeId) {
-  if(!confirm('Hapus notice ini?')) return;
+  if(!konfirmasiHapus('notice', cariById(noticesCache, noticeId)?.judul)) return;
   const { error } = await sb.from('notices').delete().eq('id',noticeId);
   if(!error) { showToast('Notice dihapus'); loadNotices(); }
   else showToast(error.message,'error');
@@ -7328,7 +7339,8 @@ async function autoKurangiStokDariOrder(order) {
   }
 }
 async function deleteOrd(id) {
-  if(!confirm('Hapus order ini?')) return;
+  const oHapus = cariById(cache.orders, id);
+  if(!konfirmasiHapus('order', oHapus ? (oHapus.no_order||'#'+oHapus.id)+(oHapus.customer_nama?' ('+oHapus.customer_nama+')':'') : '')) return;
   const { error } = await sb.from('orders').delete().eq('id', id);
   if(!error) { showToast('Order dihapus!'); await loadOrders(); }
   else showToast(error.message,'error');
@@ -7806,7 +7818,8 @@ async function sendManualReminder(id) {
   }
 }
 async function deleteInv(id) {
-  if(!confirm('Hapus invoice ini?')) return;
+  const iHapus = cariById(cache.invoices, id);
+  if(!konfirmasiHapus('invoice', iHapus ? (iHapus.no_invoice||'#'+iHapus.id)+(iHapus.customer_nama?' ('+iHapus.customer_nama+')':'') : '')) return;
   const { error } = await sb.from('invoices').delete().eq('id', id);
   if(!error) { showToast('Invoice dihapus!'); await loadInvoices(); }
   else showToast(error.message,'error');
@@ -8089,7 +8102,7 @@ function renderKonsi() {
       <td style="display:flex;gap:4px;flex-wrap:wrap">
         <button class="btn btn-sm btn-ghost" onclick="editKonsi(${k.id})" title="Edit / Rekonsiliasi">Edit</button>
         ${sisa>0?`<button class="btn btn-sm btn-warn" onclick="openReturKonsi(${k.id})" title="Retur ke gudang / customer">🔁 Retur</button>`:''}
-        <button class="btn btn-sm btn-danger" onclick="deleteKonsi(${k.id})">Del</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteKonsi(${k.id})">Hapus</button>
       </td>
     </tr>`;
   }).join('');
@@ -8404,7 +8417,8 @@ async function integrasiKonsiFinance(payload, prevKonsi, outlet) {
 }
 
 async function deleteKonsi(id) {
-  if(!confirm('Hapus data konsinyasi ini?')) return;
+  const kHapus = cariById(allKonsi, id);
+  if(!konfirmasiHapus('konsinyasi', kHapus ? [kHapus.outlet, kHapus.produk].filter(Boolean).join(' – ') : '')) return;
   // Kembalikan stok dulu sebelum hapus
   const konsi = allKonsi.find(k => k.id === id);
   if(konsi && (konsi.qty_titip - konsi.qty_retur) > 0) {
@@ -9244,8 +9258,9 @@ async function doReturKonsi() {
 
 async function deleteKonsiFromModal() {
   const id = document.getElementById('konsi-edit-id')?.value;
-  if(!id || !confirm('Hapus data konsinyasi ini?')) return;
+  if(!id) return;
   const konsi = allKonsi.find(k => String(k.id) === String(id));
+  if(!konfirmasiHapus('konsinyasi', konsi ? [konsi.outlet, konsi.produk].filter(Boolean).join(' – ') : '')) return;
   if(konsi && (konsi.qty_titip - konsi.qty_retur) > 0) {
     await kembalikanStokKonsi(konsi);
   }
@@ -9836,7 +9851,7 @@ async function saveEditExp() {
 }
 
 async function deleteExp(id) {
-  if(!confirm('Hapus pengeluaran ini?')) return;
+  if(!konfirmasiHapus('pengeluaran', cariById(cache.expenses, id)?.keterangan)) return;
   const { error } = await sb.from('expenses').delete().eq('id', id);
   if(!error) { showToast('Pengeluaran dihapus!'); await loadExpenses(); }
   else showToast(error.message,'error');
@@ -9908,7 +9923,7 @@ async function updateDeliveryStatus(id, status) {
   } else showToast(error.message,'error');
 }
 async function deleteDel(id) {
-  if(!confirm('Hapus delivery ini?')) return;
+  if(!konfirmasiHapus('delivery', cariById(cache.deliveries, id)?.no_do)) return;
   const { error } = await sb.from('deliveries').delete().eq('id', id);
   if(!error) { showToast('Delivery dihapus!'); await loadDeliveries(); }
   else showToast(error.message,'error');
@@ -11330,7 +11345,7 @@ async function updateBatchSisa(id, current) {
 }
 
 async function deleteBatch(id) {
-  if(!confirm('Hapus batch ini?')) return;
+  if(!konfirmasiHapus('batch', cariById(allBatches, id)?.produk_nama)) return;
   const { error } = await sb.from('batches').delete().eq('id', id);
   if(!error) { showToast('Batch dihapus!'); await loadBatches(); }
   else showToast(error.message,'error');
@@ -11462,7 +11477,8 @@ async function saveVisitLog() {
 }
 
 async function deleteVisit(id) {
-  if(!confirm('Hapus log kunjungan ini?')) return;
+  const vHapus = cariById(allVisits, id);
+  if(!konfirmasiHapus('log kunjungan', vHapus ? [vHapus.outlet_nama, vHapus.tanggal].filter(Boolean).join(', ') : '')) return;
   const { error } = await sb.from('visit_logs').delete().eq('id', id);
   if(!error) { showToast('Log dihapus!'); await loadVisitLogs(); }
   else showToast(error.message,'error');
@@ -11720,7 +11736,8 @@ async function savePayment() {
 }
 
 async function deletePayment(id) {
-  if(!confirm('Hapus catatan pembayaran ini?')) return;
+  const pHapus = cariById(allPayments, id);
+  if(!konfirmasiHapus('pembayaran', pHapus ? [pHapus.customer_nama, fmt(pHapus.jumlah||0)].filter(Boolean).join(' ') : '')) return;
   const { error } = await sb.from('payments').delete().eq('id', id);
   if(!error) { showToast('Pembayaran dihapus!'); await loadPayments(); }
   else showToast(error.message,'error');
@@ -11823,7 +11840,7 @@ async function rejectLeave(id) {
 }
 
 async function deleteLeave(id) {
-  if(!confirm('Hapus request cuti ini?')) return;
+  if(!konfirmasiHapus('request cuti', cariById(allLeaves, id)?.employee_nama)) return;
   const { error } = await sb.from('leaves').delete().eq('id',id);
   if(!error) { showToast('Dihapus!'); await loadLeaves(); }
   else showToast(error.message,'error');
@@ -12449,7 +12466,8 @@ async function autoStokMasukDariPO(po) {
 }
 
 async function deletePO(id) {
-  if(!confirm('Hapus Purchase Order ini?')) return;
+  const poHapus = cariById(allPOs, id);
+  if(!konfirmasiHapus('Purchase Order', poHapus ? [poHapus.supplier, poHapus.tanggal].filter(Boolean).join(', ') : '')) return;
   const { error } = await sb.from('purchase_orders').delete().eq('id',id);
   if(!error) { showToast('PO dihapus!'); await loadPurchaseOrders(); }
   else showToast(error.message,'error');
@@ -12489,7 +12507,8 @@ function editPO(id) {
 async function deletePOFromModal() {
   const editId = document.getElementById('po-edit-id')?.value;
   if(!editId) return;
-  if(!confirm('Hapus Purchase Order ini? Aksi tidak bisa dibatalkan.')) return;
+  const poHapus = cariById(allPOs, editId);
+  if(!konfirmasiHapus('Purchase Order', poHapus ? [poHapus.supplier, poHapus.tanggal].filter(Boolean).join(', ') : '')) return;
   const { error } = await sb.from('purchase_orders').delete().eq('id', editId);
   if(!error) {
     showToast('PO dihapus!');
@@ -13305,7 +13324,7 @@ async function toggleBundle(id,aktif){
   await loadBundles(); showToast('✅ '+(aktif?'Diaktifin':'Dinonaktifin'));
 }
 async function deleteBundle(id){
-  if(!confirm('Hapus bundle ini?')) return;
+  if(!konfirmasiHapus('bundle', cariById(bundlesCache, id)?.nama)) return;
   const { data, error } = await sb.rpc('delete_bundle',{ p_id:id });
   if(error||!data||!data.ok){ showToast('❌ Gagal','error'); return; }
   await loadBundles(); showToast('✅ Bundle dihapus');
@@ -14942,7 +14961,7 @@ function dcEditCust() {
     </div>
     <div class="mo-f">
       <button class="btn btn-ghost" onclick="closeMo('mo-add-leave')">Batal</button>
-      <button class="btn btn-primary" onclick="saveLeave()">📨 Submit Request</button>
+      <button class="btn btn-primary" onclick="saveLeave()">📨 Kirim request cuti</button>
     </div>
   </div>
 </div>
