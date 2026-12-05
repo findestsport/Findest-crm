@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Review Katalog — Findest</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg:#0f1715; --surface:#16211e; --surface2:#1d2c28; --line:#2a3b36;
+    --text:#eef3f1; --mute:#8aa39b; --teal:#13a07a; --teal-l:#36c79a;
+    --red:#e04343; --gold:#c99a2e; --stage:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:90px}
+  header{position:sticky;top:0;z-index:30;background:rgba(15,23,21,.95);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px}
+  h1{margin:0;font-size:17px;font-weight:700}
+  .sub{font-size:12px;color:var(--mute);margin-top:2px}
+  .filters{display:flex;gap:7px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+  .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--mute);
+    border-radius:100px;padding:6px 13px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .chip .n{opacity:.8;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px}
+  @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:860px){.grid{grid-template-columns:repeat(4,1fr)}}
+  .card{background:var(--surface);border:2px solid var(--line);border-radius:14px;
+    overflow:hidden;display:flex;flex-direction:column}
+  .card.flag{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+  .stage{position:relative;aspect-ratio:1/1;background:var(--stage);
+    display:flex;align-items:center;justify-content:center;cursor:zoom-in}
+  .stage img{width:100%;height:100%;object-fit:contain}
+  .ph{display:flex;flex-direction:column;align-items:center;gap:4px;color:#b06;
+    background:repeating-linear-gradient(45deg,#fff2f2,#fff2f2 10px,#ffe3e3 10px,#ffe3e3 20px);
+    width:100%;height:100%;justify-content:center;font-weight:800;font-size:12px;color:#c0392b}
+  .ph .em{font-size:30px}
+  .nofoto-tag{position:absolute;top:6px;left:6px;background:var(--gold);color:#201500;
+    font-size:9px;font-weight:800;padding:2px 7px;border-radius:100px}
+  .flagbadge{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;
+    font-size:9px;font-weight:800;padding:2px 7px;border-radius:100px;display:none}
+  .card.flag .flagbadge{display:block}
+  .meta{padding:8px 9px;flex:1;display:flex;flex-direction:column;gap:1px}
+  .brand{font-size:9.5px;color:var(--teal-l);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+  .nama{font-size:12.5px;font-weight:700;line-height:1.25}
+  .kat{font-size:10px;color:var(--mute)}
+  .id{font-size:9px;color:#5c716b;margin-top:1px}
+  .flagbtn{border:none;border-top:1px solid var(--line);background:var(--surface2);
+    color:var(--mute);padding:8px;font-size:12px;font-weight:700;cursor:pointer}
+  .card.flag .flagbtn{background:var(--red);color:#fff}
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(22,33,30,.97);
+    backdrop-filter:blur(8px);border-top:1px solid var(--line);
+    padding:12px 16px;display:flex;align-items:center;gap:10px;
+    padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .bar .cnt{font-size:13px;font-weight:700;flex:1}
+  .bar .cnt b{color:var(--red)}
+  .btn{border:none;border-radius:10px;padding:11px 15px;font-size:13px;font-weight:800;cursor:pointer}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.ghost{background:var(--surface);color:var(--mute);border:1px solid var(--line)}
+  .btn:disabled{opacity:.4}
+  #loading,#err{padding:40px 20px;text-align:center;color:var(--mute)}
+  #err{color:var(--red)}
+  .lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.9);display:none;
+    align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px}
+  .lb.on{display:flex}
+  .lb img{max-width:100%;max-height:78vh;object-fit:contain;background:#fff;border-radius:10px}
+  .lb .cap{color:#fff;font-weight:700;text-align:center}
+  .lb .cap small{display:block;color:#bbb;font-weight:400;margin-top:3px}
+  .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:70;
+    background:var(--teal);color:#fff;padding:10px 18px;border-radius:100px;font-size:13px;
+    font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+  .modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:none;
+    align-items:center;justify-content:center;padding:20px}
+  .modal.on{display:flex}
+  .modal .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:16px;max-width:460px;width:100%}
+  .modal textarea{width:100%;height:200px;background:var(--bg);color:var(--text);
+    border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;font-family:monospace}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔍 Review Katalog — Findest</h1>
+  <div class="sub" id="sub">Memuat…</div>
+  <div class="filters" id="filters"></div>
+</header>
+
+<div id="loading">⏳ Memuat produk…</div>
+<div id="err" style="display:none"></div>
+<div class="grid" id="grid" style="display:none"></div>
+
+<div class="bar">
+  <div class="cnt" id="cnt">🚩 <b>0</b> ditandai</div>
+  <button class="btn ghost" id="clearBtn" onclick="clearFlags()" disabled>Reset</button>
+  <button class="btn primary" id="copyBtn" onclick="copyFlagged()" disabled>📋 Salin daftar</button>
+</div>
+
+<div class="lb" id="lb" onclick="closeLb()">
+  <img id="lbImg" src="" alt="">
+  <div class="cap" id="lbCap"></div>
+  <div style="color:#999;font-size:12px">(ketuk buat nutup)</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box" onclick="event.stopPropagation()">
+    <div style="font-weight:700;margin-bottom:8px">📋 Daftar foto jelek — copy & kirim ke Claude</div>
+    <textarea id="modalTxt" readonly></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn ghost" style="flex:1" onclick="closeModal()">Tutup</button>
+      <button class="btn primary" style="flex:1" onclick="copyFromModal()">Salin</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB = supabase.createClient(
+  'https://wuejoxgbtvmlrriwlofk.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1ZWpveGdidHZtbHJyaXdsb2ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyNjY1NTQsImV4cCI6MjA5Mjg0MjU1NH0.nq0xlsuXeJNXtb8SisPQ3Ml5fXNy2vguVRJ8pNFGai0'
+);
+const FKEY = 'findest_review_flags';
+let products = [], filter = 'all';
+let flags = loadFlags();
+
+function loadFlags(){ try{ return new Set(JSON.parse(localStorage.getItem(FKEY)||'[]')); }catch(e){ return new Set(); } }
+function saveFlags(){ try{ localStorage.setItem(FKEY, JSON.stringify([...flags])); }catch(e){} }
+function convertFotoUrl(url){
+  if(!url) return null;
+  const m = url.match(/[?&]id=([^&]+)/) || url.match(/\/d\/([^\/]+)/);
+  if(m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600`;
+  return url;
+}
+function hasFoto(p){ return !!(p.foto_url && String(p.foto_url).trim()); }
+
+async function load(){
+  const { data, error } = await SB.from('products').select('id,nama,brand,kategori,satuan,foto_url,status')
+    .eq('status','Aktif').order('brand',{ascending:true}).order('nama',{ascending:true});
+  if(error){ document.getElementById('loading').style.display='none';
+    const e=document.getElementById('err'); e.style.display='block'; e.textContent='❌ Gagal muat: '+error.message; return; }
+  products = data||[];
+  document.getElementById('loading').style.display='none';
+  document.getElementById('grid').style.display='grid';
+  renderFilters(); render(); updateBar();
+}
+
+function counts(){
+  return {
+    all: products.length,
+    nofoto: products.filter(p=>!hasFoto(p)).length,
+    flag: products.filter(p=>flags.has(p.id)).length
+  };
+}
+function renderFilters(){
+  const c = counts();
+  const defs = [['all','Semua',c.all],['nofoto','⚠️ Tanpa Foto',c.nofoto],['flag','🚩 Ditandai',c.flag]];
+  document.getElementById('filters').innerHTML = defs.map(([k,l,n])=>
+    `<div class="chip ${filter===k?'on':''}" onclick="setFilter('${k}')">${l} <span class="n">${n}</span></div>`).join('');
+}
+function setFilter(k){ filter=k; renderFilters(); render(); }
+
+function visible(){
+  if(filter==='nofoto') return products.filter(p=>!hasFoto(p));
+  if(filter==='flag') return products.filter(p=>flags.has(p.id));
+  return products;
+}
+function render(){
+  const list = visible();
+  const c = counts();
+  document.getElementById('sub').textContent =
+    `${c.all} produk · ${c.nofoto} tanpa foto · ${c.flag} ditandai`;
+  const grid = document.getElementById('grid');
+  if(!list.length){ grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--mute);padding:40px">Ga ada produk di filter ini 👌</div>'; return; }
+  grid.innerHTML = list.map(p=>{
+    const foto = convertFotoUrl(p.foto_url);
+    const flagged = flags.has(p.id);
+    const stage = foto
+      ? `<div class="stage" onclick='zoom(${p.id})'><img loading="lazy" src="${foto}" onerror="this.outerHTML='<div class=ph><span class=em>📦</span>FOTO ERROR</div>'">${hasFoto(p)?'':''}</div>`
+      : `<div class="stage"><div class="ph"><span class="em">📦</span>TANPA FOTO</div><span class="nofoto-tag">KOSONG</span></div>`;
+    return `<div class="card ${flagged?'flag':''}" id="c${p.id}">
+      <div style="position:relative">${stage}<span class="flagbadge">🚩 JELEK</span></div>
+      <div class="meta">
+        <div class="brand">${esc(p.brand||'-')}</div>
+        <div class="nama">${esc(p.nama||'-')}</div>
+        <div class="kat">${esc(p.kategori||'')} ${p.satuan?'· '+esc(p.satuan):''}</div>
+        <div class="id">#${p.id}</div>
+      </div>
+      <button class="flagbtn" onclick="toggleFlag(${p.id})">${flagged?'✓ Ditandai jelek':'🚩 Tandai jelek'}</button>
+    </div>`;
+  }).join('');
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function toggleFlag(id){
+  if(flags.has(id)) flags.delete(id); else flags.add(id);
+  saveFlags();
+  if(filter==='flag'){ render(); } else {
+    const card=document.getElementById('c'+id);
+    if(card){ card.classList.toggle('flag', flags.has(id));
+      const btn=card.querySelector('.flagbtn'); if(btn) btn.textContent = flags.has(id)?'✓ Ditandai jelek':'🚩 Tandai jelek'; }
+  }
+  renderFilters(); updateBar();
+}
+function updateBar(){
+  const n = products.filter(p=>flags.has(p.id)).length;
+  document.getElementById('cnt').innerHTML = `🚩 <b>${n}</b> ditandai`;
+  document.getElementById('copyBtn').disabled = n===0;
+  document.getElementById('clearBtn').disabled = n===0;
+}
+function clearFlags(){ if(!confirm('Hapus semua tanda?')) return; flags.clear(); saveFlags(); renderFilters(); render(); updateBar(); }
+
+function flaggedText(){
+  const list = products.filter(p=>flags.has(p.id));
+  return 'FOTO JELEK/SALAH — tolong ganti (Findest):\n' +
+    list.map(p=>`${p.id} | ${p.brand||'-'} | ${p.nama||'-'}`).join('\n');
+}
+async function copyFlagged(){
+  const txt = flaggedText();
+  try{ await navigator.clipboard.writeText(txt); toast('✅ Tersalin! Tinggal paste ke Claude'); }
+  catch(e){ showModal(txt); }
+}
+function zoom(id){ const p=products.find(x=>x.id===id); if(!p) return;
+  document.getElementById('lbImg').src = convertFotoUrl(p.foto_url)||'';
+  document.getElementById('lbCap').innerHTML = esc(p.nama||'')+'<small>'+esc(p.brand||'')+' · #'+p.id+'</small>';
+  document.getElementById('lb').classList.add('on'); }
+function closeLb(){ document.getElementById('lb').classList.remove('on'); }
+function showModal(txt){ document.getElementById('modalTxt').value=txt; document.getElementById('modal').classList.add('on'); }
+function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+async function copyFromModal(){ const t=document.getElementById('modalTxt'); t.select();
+  try{ await navigator.clipboard.writeText(t.value); toast('✅ Tersalin'); }catch(e){ document.execCommand('copy'); toast('✅ Tersalin'); } }
+let toastT; function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),2200); }
+
+load();
+</script>
+</body>
+</html>
