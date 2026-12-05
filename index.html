@@ -1423,7 +1423,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
     <div style="display:flex;gap:8px">
       <button class="btn btn-ghost" id="btn-add-exp" onclick="openMo('mo-exp')">+ Pengeluaran</button>
       <button class="btn btn-ghost" onclick="document.getElementById('po-edit-id').value='';openMo('mo-po')">+ Purchase Order</button>
-      <button class="btn btn-primary" id="btn-add-inv" onclick="openMo('mo-inv')">+ Invoice</button>
+      <button class="btn btn-primary" id="btn-add-inv" onclick="newInvModal()">+ Invoice</button>
     </div>
   </div>
   <div class="ptabs">
@@ -7337,6 +7337,20 @@ async function deleteOrd(id) {
 }
 
 // INVOICE
+// Modal faktur dipake bareng buat bikin baru & edit. Bersihin mode edit
+// sebelum bikin baru, biar "+ Invoice" gak nimpa faktur lama yang tadi di-Batal.
+function resetInvEditMode() {
+  const modal = document.getElementById('mo-inv');
+  if(!modal) return;
+  modal.dataset.editId = '';
+  modal.querySelector('.mo-title').textContent = '+ Invoice';
+}
+function newInvModal() {
+  resetInvEditMode();
+  ['inv-cust','inv-do','inv-total','inv-tgl','inv-jt'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  const st = document.getElementById('inv-status'); if(st) st.value = 'Pending';
+  openMo('mo-inv');
+}
 async function editInv(id) {
   const inv = cache.invoices.find(x=>x.id===id);
   if(!inv) return;
@@ -7346,12 +7360,20 @@ async function editInv(id) {
   document.getElementById('inv-total').value = inv.total||0;
   document.getElementById('inv-status').value = inv.status||'Pending';
   document.getElementById('inv-do').value = inv.no_do||'';
-  const picEl = document.getElementById('inv-sales-pic');
-  if(picEl) picEl.value = inv.sales_pic||'';
   const modal = document.getElementById('mo-inv');
   modal.querySelector('.mo-title').textContent = '✏️ Edit Invoice ' + (inv.no_invoice||'');
   modal.dataset.editId = id;
   openMo('mo-inv');
+  // Set Sales PIC SETELAH openMo: openMo ngisi ulang dropdown (dan auto-pilih
+  // user yang login kalau Sales/GM), jadi kalau diset sebelumnya bakal ketimpa.
+  const picEl = document.getElementById('inv-sales-pic');
+  if(picEl) {
+    const pic = inv.sales_pic || '';
+    if(pic && ![...picEl.options].some(o => o.value === pic)) {
+      const o = document.createElement('option'); o.value = pic; o.textContent = pic; picEl.appendChild(o);
+    }
+    picEl.value = pic;
+  }
 }
 // ════════════════════════════════════════════
 // FAKTUR PRINT — cetak invoice ke format faktur PDF-ready
@@ -14092,6 +14114,7 @@ function dcBuatInvoice() {
   document.getElementById('inv-tgl').value = today;
   const jt = new Date(); jt.setDate(jt.getDate()+30);
   document.getElementById('inv-jt').value = ymdLocal(jt);
+  resetInvEditMode();
   nav('finance');
   setTimeout(() => {
     ftab('f-inv', document.querySelector('#page-finance .ptab'));
