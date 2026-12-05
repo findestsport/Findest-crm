@@ -53,6 +53,7 @@
   .hero-logo{display:none}
   .hero-eyebrow{font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
   .hero-title{font-size:clamp(56px,17vw,104px);line-height:.88;margin:8px 6px 0;text-transform:uppercase;letter-spacing:-.005em}
+  .hero-hook{font:600 clamp(14px,3.8vw,17px)/1.35 var(--f-body);max-width:34ch;margin:12px auto 0}
 
   .feat{margin-top:22px;display:flex;flex-direction:column;align-items:center}
   .feat-imgwrap{position:relative;width:min(64vw,260px);aspect-ratio:1/1}
@@ -150,6 +151,7 @@
     <img src="logo-findest.png" alt="Findest Sport" class="hero-logo">
     <div class="hero-eyebrow">Findest Sport · Promo</div>
     <h1 class="hero-title gold3d" id="h-title">PROMO</h1>
+    <div class="hero-hook" id="h-hook" style="display:none"></div>
 
     <div class="feat" id="feat" style="display:none">
       <div class="feat-imgwrap">
@@ -208,10 +210,11 @@ function imgHtml(r, emojiCls){
 let ALL = [], FEAT = null, BUNDLES = [];
 
 async function load(){
-  const [{data:meta}, {data:rows, error}, {data:bundles}] = await Promise.all([
+  const [{data:meta}, {data:rows, error}, {data:bundles}, {data:hook}] = await Promise.all([
     SB.rpc('get_promo_meta'),
     SB.rpc('get_promo', { p_channel: channel }),
-    SB.rpc('get_promo_bundles', { p_channel: channel })
+    SB.rpc('get_promo_bundles', { p_channel: channel }),
+    SB.rpc('get_promo_hook', { p_channel: channel })
   ]);
   const theme = VALID_THEMES.includes(themeParam) ? themeParam : ((meta && VALID_THEMES.includes(meta.theme)) ? meta.theme : 'default');
   document.documentElement.setAttribute('data-theme', theme);
@@ -221,6 +224,7 @@ async function load(){
   const title = (meta && meta.title) || 'Promo Spesial';
   const untilTxt = meta && meta.until_txt;
   document.getElementById('h-title').textContent = title.toUpperCase();
+  if(hook){ const hh=document.getElementById('h-hook'); hh.textContent=hook; hh.style.display='block'; }
   document.getElementById('stripbar').textContent = '🔥 HARGA SPESIAL · STOK TERBATAS';
   if(untilTxt){ document.getElementById('h-until').style.display='inline-flex'; document.getElementById('h-until-txt').textContent='Berlaku s/d '+untilTxt; }
 
