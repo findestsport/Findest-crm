@@ -16005,5 +16005,43 @@ if('serviceWorker' in navigator){
 }
 
 </script>
+
+<script>
+/* ════ UI LAYER · A11Y HELPER (VectorLab keyboard) ════
+   Berdiri sendiri: tidak mengubah fungsi modul. Untuk modal (.mo) & drawer:
+   fokus masuk saat dibuka, Tab berputar di dalam, Esc = klik tombol tutupnya sendiri,
+   fokus kembali ke pemicu saat ditutup. */
+(function(){
+  var FOC='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  var stack=[]; // {el, trigger}
+  function visible(e){return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length);}
+  function isOpen(el){return el.classList.contains('open');}
+  function panel(el){return el.querySelector('.mo-box,.drawer-panel')||el;}
+  function onChange(el){
+    var i=stack.findIndex(function(s){return s.el===el;});
+    if(isOpen(el)&&i<0){
+      stack.push({el:el,trigger:document.activeElement});
+      setTimeout(function(){var p=panel(el);if(p.contains(document.activeElement))return;
+        var f=[].filter.call(p.querySelectorAll(FOC),visible).filter(function(x){return !x.classList.contains('mo-x')&&!x.classList.contains('drawer-x');})[0]||p.querySelector('.mo-x,.drawer-x');
+        if(f)f.focus({preventScroll:true});},0);
+    }else if(!isOpen(el)&&i>=0){
+      var t=stack.splice(i,1)[0].trigger; if(t&&document.contains(t)&&visible(t))t.focus({preventScroll:true});
+    }
+  }
+  var mo=new MutationObserver(function(ms){ms.forEach(function(m){if(m.target.matches&&m.target.matches('.mo,.drawer'))onChange(m.target);});});
+  function watch(){document.querySelectorAll('.mo,.drawer').forEach(function(el){if(!el.__a11y){el.__a11y=1;mo.observe(el,{attributes:true,attributeFilter:['class']});}});}
+  document.addEventListener('DOMContentLoaded',watch); watch();
+  new MutationObserver(watch).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('keydown',function(e){
+    var top=stack.length&&stack[stack.length-1].el; if(!top||!isOpen(top))return;
+    if(e.key==='Escape'){var x=top.querySelector('.mo-x,.drawer-x'); if(x){e.preventDefault();x.click();} else if(typeof closeMo==='function'&&top.id&&top.classList.contains('mo')){e.preventDefault();closeMo(top.id);} return;}
+    if(e.key==='Tab'){var p=panel(top);var f=[].filter.call(p.querySelectorAll(FOC),visible);if(!f.length)return;
+      var first=f[0],last=f[f.length-1];
+      if(!p.contains(document.activeElement)){e.preventDefault();first.focus();}
+      else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
+  });
+})();
+</script>
 </body>
 </html>
