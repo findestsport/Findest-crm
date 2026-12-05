@@ -184,11 +184,11 @@ body {
 <div class="container">
   <div class="head">
     <h1>QR Generator</h1>
-    <p>Generate QR code per customer/outlet. Scan → auto-buka Findest Order app dgn identity outlet mereka. Print → distribusi ke gym/apotek partner.</p>
+    <p>Generate QR code per customer/outlet. Scan → buka katalog dengan harga sesuai channel outlet. Pemesanan tetap lewat sales (WA). Print → distribusi ke gym/apotek partner.</p>
   </div>
 
   <div class="info-banner">
-    <b>Cara pakai:</b> Base URL di bawah otomatis nunjuk ke <code style="background:rgba(255,255,255,.15);padding:1px 6px;border-radius:4px">catalog.html</code>. Filter customer, tap <b>Print</b> (⌘+P / Ctrl+P), tempel QR di gym/apotek. Customer scan → catalog auto-login pakai identity outlet.
+    <b>Cara pakai:</b> Base URL di bawah otomatis nunjuk ke <code style="background:rgba(255,255,255,.15);padding:1px 6px;border-radius:4px">catalog.html</code>. Filter customer, tap <b>Print</b> (⌘+P / Ctrl+P), tempel QR di gym/apotek. Customer scan → katalog nampilin harga sesuai channel outlet.
   </div>
 
   <div class="toolbar">
@@ -218,22 +218,11 @@ document.getElementById('baseUrl').value = defaultBase;
 
 let customers = [];
 
-// Mock data (fallback kalo Supabase blocked oleh CSP artifact)
-const MOCK_CUSTOMERS = [
-  { id: 1, nama: 'Fitness Plus Sanur', tipe: 'Fitness Plus', wa: '081200000001', alamat: 'Sanur, Denpasar' },
-  { id: 2, nama: 'Fitness Plus Canggu', tipe: 'Fitness Plus', wa: '081200000002', alamat: 'Canggu, Badung' },
-  { id: 3, nama: 'Semeton Pharmacy Kuta', tipe: 'Apotek', wa: '081200000003', alamat: 'Kuta, Badung' },
-  { id: 4, nama: 'RAW Gym Canggu', tipe: 'Gym Lain', wa: '081200000004', alamat: 'Canggu, Badung' },
-  { id: 5, nama: 'Brew Cafe Yes Fitness', tipe: 'F&B', wa: '081200000005', alamat: 'Denpasar' },
-  { id: 6, nama: 'Hotto Bali', tipe: 'F&B', wa: '081200000006', alamat: 'Seminyak' },
-  { id: 7, nama: 'Reload Sanctuary Gym', tipe: 'Gym Lain', wa: '081200000007', alamat: 'Sanur' },
-  { id: 8, nama: 'Apotek Nadi Farma', tipe: 'Apotek', wa: '081200000008', alamat: 'Denpasar' },
-];
 
 async function loadCustomers() {
   try {
     const result = await Promise.race([
-      sb.from('customers').select('id,nama,tipe,wa,alamat').eq('status', 'Aktif').order('nama'),
+      sb.from('customers').select('id,nama,tipe').eq('status', 'Aktif').order('nama'),
       new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 4000))
     ]);
     if (result.data && result.data.length) {
@@ -241,9 +230,13 @@ async function loadCustomers() {
       console.log('[Findest] Loaded', customers.length, 'customers from Supabase');
     }
   } catch (e) {
-    console.warn('[Findest] Supabase unreachable, using demo data:', e.message);
+    console.warn('[Findest] Supabase unreachable:', e.message);
   }
-  if (!customers.length) customers = MOCK_CUSTOMERS;
+  // Jangan pakai data contoh: QR contoh bisa nyamber ke ID customer asli.
+  if (!customers.length) {
+    document.getElementById('grid').innerHTML = '<div class="loading">Gagal load customer dari sistem. Cek koneksi lalu refresh.</div>';
+    return;
+  }
 
   // Populate tipe filter
   const tipes = [...new Set(customers.map(c => c.tipe).filter(Boolean))].sort();
