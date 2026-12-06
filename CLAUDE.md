@@ -174,7 +174,7 @@ check the code.
 |---|---|---|
 | Input | Sales → Orders → + Input Order | Sales → Konsinyasi → + Catat Konsinyasi |
 | Who pays | The customer pays Findest | The end buyer at the outlet pays **straight into the PT bank account** |
-| Payment | Pay now, or **termin max 7 days from faktur date** | No invoice to the outlet, so **no piutang** |
+| Payment | Pay now, or **termin max 14 days from faktur date** (owner, 6 Dec 2026; was 7) | No invoice to the outlet, so **no piutang** |
 | Faktur | Auto when order becomes `Selesai` | None. Monthly **rekap on the 25th** instead |
 | Lunas | Only after transfer proof (bukti TF) is checked | n/a |
 | Revenue (omzet) recognized | On faktur date | At the rekap (25th), at **retail (ecer) price** × qty sold |
@@ -183,7 +183,9 @@ check the code.
   the Beli Putus rules.
 - Ordering via **Catalog QR** and **`order.html`** is to be **closed for now**. Don't build on them.
   Close it in both the DB and the page, so customers never see a fake "order sukses".
-- "Kredit 30 Hari" / "Termin 30 Hari" are legacy labels and are not allowed under these rules.
+- "Kredit 30 Hari" / "Termin 30 Hari" are legacy labels and are not allowed. CRM offers Tunai, Transfer,
+  Termin 7 Hari, Termin 14 Hari (Order dari Konsi also Termin 3 Hari). `orders_auto_invoice` caps JT at faktur date + 14,
+  and the invoice modal rejects a new/changed JT beyond 14 days (`TERMIN_MAX_HARI` in `index.html`).
 
 ### Konsinyasi keluar — outlets & monthly rekap
 - Outlets: **10 Fitness Plus** outlets (**owned personally by the owner**: a related party, keep
