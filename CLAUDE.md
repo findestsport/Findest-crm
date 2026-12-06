@@ -40,7 +40,7 @@ repos/products. Organize work by *module/division*, keep the *system* unified.
 | `catalog.html` | Public product catalog (anon Supabase client). |
 | `pricelist.html` | Public pricelist page per channel (anon client). Has price-increase banner mode. |
 | `promo.html` | Public promo/clearance flyer per channel (anon client). Print-ready, themed. |
-| `order.html` / `admin-orders.html` | **Retired.** `order.html` = "pemesanan lewat sales" page (no form, no DB write); `admin-orders.html` = redirect to the CRM. Catalog cart only builds a WA *request*. Orders are created in the CRM only (`sql/phase26-sales-close-public-order.sql`). |
+| `order.html` / `admin-orders.html` | **Retired.** `order.html` = "pemesanan lewat sales" page (no form, no DB write); `admin-orders.html` = redirect to the CRM. Catalog cart only builds a WA *request*. Orders are created in the CRM only (`sql/phase35-sales-close-public-order.sql`). |
 | `qr-generator.html` | QR code generator. |
 | `panduan.html`, `investor.html` | Guide / investor pages. |
 | `service-worker.js` | PWA SW. Network-first for HTML, cache-first for assets. |
