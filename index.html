@@ -1381,7 +1381,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
     <div class="kpi" style="--kc:var(--green)">
       <div class="kpi-label">Terjual Bulan Ini</div>
       <div class="kpi-val c-green" id="konsi-terjual">Rp 0</div>
-      <div class="kpi-sub">Sudah direkonsiliasi</div>
+      <div class="kpi-sub" id="konsi-terjual-sub">Sudah direkonsiliasi</div>
     </div>
     <div class="kpi" style="--kc:var(--gold)">
       <div class="kpi-label">Belum Rekonsiliasi</div>
@@ -8193,6 +8193,19 @@ function updateKonsiSummary() {
   el('konsi-terjual', fmt(totalTerjual));
   el('konsi-pending', pending.length);
   el('konsi-retur', totalRetur + ' unit');
+  updateKonsiBotSub(bulanIni);
+}
+
+// Penjualan yang sudah dipotong bot WA bulan ini (belum direkap). Info saja, TIDAK dijumlah ke
+// "Terjual Bulan Ini" supaya gak dobel waktu rekap tgl 25 (qty bot sudah masuk qty_terjual).
+async function updateKonsiBotSub(bulanIni) {
+  const sub = document.getElementById('konsi-terjual-sub');
+  if(!sub) return;
+  const { data, error } = await sb.from('wa_konsi_transaksi').select('konsi_id,qty,harga_stiker,created_at').eq('status', 'dipotong').gte('created_at', bulanIni + '-01T00:00:00+08:00');
+  if(error || !data) return;
+  const tot = data.filter(t => ymdLocal(new Date(t.created_at)).slice(0,7) === bulanIni)
+    .reduce((s,t) => s + (t.qty||0) * ((allKonsi.find(k => k.id === t.konsi_id)?.harga) || t.harga_stiker || 0), 0);
+  sub.textContent = tot ? 'Sudah direkonsiliasi · bot WA: ' + fmt(tot) : 'Sudah direkonsiliasi';
 }
 
 let konsiView = 'card';
@@ -8288,7 +8301,8 @@ async function kwaBatal(id) {
 }
 async function kwaFoto(id) {
   // foto laporan: semua pesan inbox dari pengirim & grup yang sama dalam batch transaksi ini
-  const { data: first } = await sb.from('wa_konsi_inbox').select('group_id,member,pesan_at').eq('transaksi_id', id).maybeSingle();
+  // laporan biasanya 2+ foto (barang + struk) -> ambil yang paling awal; maybeSingle() tanpa limit error kalau >1 baris
+  const { data: first } = await sb.from('wa_konsi_inbox').select('group_id,member,pesan_at').eq('transaksi_id', id).order('pesan_at').limit(1).maybeSingle();
   let rows = [];
   if(first) {
     const t0 = new Date(new Date(first.pesan_at).getTime() - 15*60000).toISOString();

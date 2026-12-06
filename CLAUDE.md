@@ -207,9 +207,11 @@ check the code.
   warehouse or at an outlet. **No payable until they are sold.**
 - Payable = units sold in the 26–25 period × agreed titip price. **Paid on the 5th–7th of the
   next month.**
-- HYGO: titip **Rp 150.000/box** (10 sachets), retail **Rp 22.000/sachet** (Rp 220.000/box).
-  Naturally: titip price **not known yet**. Retail stickers: STRONG Chocolate 1 kg Rp 624.000,
-  Vanilla 250 g Rp 234.000.
+- HYGO (Variety Pack): titip **Rp 150.000/box** (10 sachets). Outlet price **Rp 200.000/box**,
+  **Rp 22.000/sachet** ecer.
+- Naturally STRONG: titip (payout to brand) 1 kg **Rp 470.000**, 250 g **Rp 180.000**. Outlet price
+  = titip + 30%: 1 kg **Rp 611.000**, 250 g **Rp 234.000** (owner-confirmed 6 Dec 2026; an old
+  Rp 624.000 figure for 1 kg is wrong).
 - Anti-rugi for these: retail − partner share − titip price must stay above the floor.
 
 ### Buying from other suppliers & cost
