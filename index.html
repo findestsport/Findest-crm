@@ -1908,6 +1908,36 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
       <div id="pl-nohpp-warn" style="display:none;font-size:12px;color:var(--gold);margin-top:8px"></div>
     </div>
 
+    <!-- Info kenaikan harga bulanan (jadwal tgl 25 → berlaku tgl 1) -->
+    <div class="card" id="ih-card" style="margin-bottom:14px">
+      <div class="card-h"><div>
+        <div class="card-title">📈 Info Kenaikan Harga</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Tiap tgl 25: pilih produk yang modalnya naik, isi modal baru + tanggal berlaku. Flyer otomatis nampilin harga lama → baru. HPP baru diterapin otomatis pas tanggal berlaku (00:05 WITA), bisa dibatalin sebelum itu.</div>
+      </div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;padding:4px 2px">
+        <div class="fg" style="flex:2;min-width:220px;margin:0"><label class="fl">Produk</label>
+          <input class="fi" id="ih-prod" list="ih-prod-list" placeholder="Ketik brand / nama produk..." oninput="_ihPreview()" autocomplete="off"><datalist id="ih-prod-list"></datalist></div>
+        <div class="fg" style="flex:1;min-width:130px;margin:0"><label class="fl">Modal baru (Rp)</label>
+          <input class="fi" id="ih-hpp" inputmode="numeric" placeholder="0" oninput="_ihPreview()"></div>
+        <div class="fg" style="flex:1;min-width:150px;margin:0"><label class="fl">Berlaku mulai</label>
+          <input class="fi" id="ih-tgl" type="date"></div>
+        <div style="align-self:flex-end;padding-bottom:2px"><button class="btn btn-primary" onclick="jadwalkanKenaikan()">+ Jadwalkan</button></div>
+      </div>
+      <div id="ih-preview" style="font-size:12px;color:var(--text-muted);padding:4px 2px 8px;min-height:18px"></div>
+      <div class="fg" style="margin:0 2px 10px"><label class="fl">Kalimat pembuka di flyer (opsional, maks 220 huruf)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="fi" id="ih-note" maxlength="220" style="flex:1;min-width:220px" placeholder="Kosongin = pakai kalimat bawaan">
+        <button class="btn btn-ghost" onclick="simpanNoteInfoHarga()">💾 Simpan kalimat</button></div></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Produk</th><th>Modal</th><th>Konsi</th><th>Beli Putus</th><th>Berlaku</th><th></th></tr></thead>
+        <tbody id="tb-ih"><tr><td colspan="6"><div class="empty"><div class="empty-txt">Belum ada jadwal</div></div></td></tr></tbody></table></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn btn-ghost" onclick="window.open(infoHargaUrl('konsi'),'_blank')">👁️ Flyer Konsi</button>
+        <button class="btn btn-ghost" onclick="window.open(infoHargaUrl('bp'),'_blank')">👁️ Flyer Beli Putus</button>
+        <button class="btn btn-ghost" onclick="copyInfoHargaLink('konsi')">🔗 Link Konsi</button>
+        <button class="btn btn-ghost" onclick="copyInfoHargaLink('bp')">🔗 Link Beli Putus</button>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:6px">Di halaman flyer ada tombol <b>Simpan gambar</b> buat dikirim ke WA. Kirimnya manual, gak ada broadcast otomatis.</div>
+    </div>
+
     <!-- Info: margin per produk -->
     <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;padding:10px 12px;background:var(--surface-1);border-radius:10px;border:1px solid var(--hairline)">
       💡 <b style="color:var(--text)">Margin sekarang per produk.</b> Atur langsung di tabel harga bawah — ketik <b>% Konsi</b> / <b>% Beli Putus</b> tiap produk, harga jual &amp; untung (Rp) langsung keitung. HPP naik? harga ikut otomatis.
@@ -13280,6 +13310,76 @@ async function loadPricelistTab(){
   if(error){ showToast(error.message,'error'); return; }
   plProducts = data || [];
   renderPlTable();
+  loadInfoHarga();
+}
+
+// ════ INFO KENAIKAN HARGA (phase36) ════
+let ihList = [];
+function infoHargaUrl(ch){ const path = window.location.pathname.replace(/[^/]*$/, ''); return window.location.origin + path + 'info-harga.html?ch=' + (ch==='bp'?'bp':'konsi'); }
+function copyInfoHargaLink(ch){
+  const url = infoHargaUrl(ch);
+  (navigator.clipboard?.writeText(url) || Promise.reject()).then(()=>showToast('🔗 Link info harga '+(ch==='bp'?'Beli Putus':'Konsi')+' tercopy')).catch(()=>prompt('Copy link:',url));
+}
+function _ihFindProd(){
+  const v=(document.getElementById('ih-prod').value||'').trim().toLowerCase(); if(!v) return null;
+  return plProducts.find(p => ((p.brand||'')+' — '+(p.nama||'')).toLowerCase()===v) || plProducts.find(p => (p.nama||'').toLowerCase()===v) || null;
+}
+function _ihHargaJual(hpp, mk, def){ return Math.round(hpp*(1+((mk??def)||0)/100)/plRound)*plRound; }
+function _ihPreview(){
+  const el=document.getElementById('ih-preview'); const p=_ihFindProd();
+  const baru=parseInt(String(document.getElementById('ih-hpp').value||'').replace(/[^0-9]/g,''))||0;
+  if(!p){ el.textContent=''; return; }
+  let t='Modal sekarang '+fmt(p.hpp||0);
+  if(baru>0){
+    const kl=_ihHargaJual(p.hpp||0,p.mk_konsi,plDefaults.konsi), kb=_ihHargaJual(baru,p.mk_konsi,plDefaults.konsi);
+    const bl=_ihHargaJual(p.hpp||0,p.mk_bp,plDefaults.bp), bb=_ihHargaJual(baru,p.mk_bp,plDefaults.bp);
+    t+=' → '+fmt(baru)+' · Konsi '+fmt(kl)+' → <b>'+fmt(kb)+'</b> · Beli Putus '+fmt(bl)+' → <b>'+fmt(bb)+'</b> (perkiraan, margin per brand dihitung server)';
+  }
+  el.innerHTML=t;
+}
+async function loadInfoHarga(){
+  const dl=document.getElementById('ih-prod-list'); if(!dl) return;
+  dl.innerHTML = plProducts.filter(p=>p.hpp>0).map(p=>'<option value="'+((p.brand||'')+' — '+(p.nama||'')).replace(/"/g,'&quot;')+'">').join('');
+  const tgl=document.getElementById('ih-tgl');
+  if(!tgl.value){ const d=new Date(); const n=new Date(d.getFullYear(), d.getMonth()+1, 1); tgl.value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-01'; }
+  try{ const { data: gi } = await sb.rpc('get_info_harga', { p_channel:'konsi' }); document.getElementById('ih-note').value = (gi && gi.note) || ''; }catch(e){}
+  const { data, error } = await sb.rpc('list_price_changes');
+  if(error){ console.warn('info harga', error); return; }
+  ihList = data || [];
+  renderInfoHarga();
+}
+function renderInfoHarga(){
+  const tb=document.getElementById('tb-ih');
+  if(!ihList.length){ tb.innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-txt">Belum ada jadwal kenaikan harga</div></div></td></tr>'; return; }
+  const st={terjadwal:'<span class="s s-warn">Terjadwal</span>',diterapkan:'<span class="s s-ok">Udah berlaku</span>',batal:'<span class="s s-bad">Batal</span>'};
+  const arr=(a,b)=>'<span style="color:var(--text-muted)">'+fmt(a)+'</span> → <b>'+fmt(b)+'</b>';
+  tb.innerHTML = ihList.map(r=>'<tr'+(r.status==='batal'?' style="opacity:.55"':'')+'><td><div style="font-size:10px;color:var(--text-muted)">'+(r.brand||'-')+'</div><div class="fw6">'+(r.nama||'')+'</div></td>'+
+    '<td style="font-size:12px">'+arr(r.hpp_lama,r.hpp_baru)+'</td><td style="font-size:12px">'+arr(r.konsi_lama,r.konsi_baru)+'</td><td style="font-size:12px">'+arr(r.bp_lama,r.bp_baru)+'</td>'+
+    '<td style="font-size:12px">'+r.berlaku+'<br>'+(st[r.status]||r.status)+'</td>'+
+    '<td>'+(r.status==='terjadwal'?'<button class="btn btn-ghost btn-sm" onclick="batalkanKenaikan('+r.id+')">Batalkan</button>':'')+'</td></tr>').join('');
+}
+async function jadwalkanKenaikan(){
+  const p=_ihFindProd();
+  const baru=parseInt(String(document.getElementById('ih-hpp').value||'').replace(/[^0-9]/g,''))||0;
+  const tgl=document.getElementById('ih-tgl').value;
+  if(!cekForm([['ih-prod','Pilih produk dari daftar',!!p],['ih-hpp','Isi modal baru',baru>0],['ih-tgl','Pilih tanggal berlaku',!!tgl]])) return;
+  const { data, error } = await sb.rpc('schedule_price_change', { p_product_id:p.id, p_hpp_baru:baru, p_berlaku:tgl });
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal jadwalin'),'error'); return; }
+  showToast('✅ '+(p.nama||'Produk')+': Konsi '+fmt(data.konsi_lama)+' → '+fmt(data.konsi_baru)+' mulai '+tgl);
+  document.getElementById('ih-prod').value=''; document.getElementById('ih-hpp').value=''; _ihPreview();
+  loadInfoHarga();
+}
+async function batalkanKenaikan(id){
+  const r=ihList.find(x=>x.id===id);
+  if(!confirm('Batalkan kenaikan harga '+(r?.nama||'produk ini')+'? Harganya tetap '+fmt(r?.konsi_lama||0)+' (Konsi).')) return;
+  const { data, error } = await sb.rpc('cancel_price_change', { p_id:id });
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal batal'),'error'); return; }
+  showToast('Jadwal dibatalin'); loadInfoHarga();
+}
+async function simpanNoteInfoHarga(){
+  const { data, error } = await sb.rpc('set_info_harga_note', { p_note: document.getElementById('ih-note').value.trim() });
+  if(error || !data || !data.ok){ showToast('❌ '+(error?.message||'Gagal simpan'),'error'); return; }
+  showToast('✅ Kalimat flyer tersimpan');
 }
 function renderBrandMargins(list){
   const tb = document.getElementById('tb-brand-mk');

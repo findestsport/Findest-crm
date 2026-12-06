@@ -41,6 +41,7 @@ repos/products. Organize work by *module/division*, keep the *system* unified.
 | `pricelist.html` | Public pricelist page per channel (anon client). Has price-increase banner mode. |
 | `promo.html` | Public promo/clearance flyer per channel (anon client). Print-ready, themed. |
 | `order.html` / `admin-orders.html` | **Retired.** `order.html` = "pemesanan lewat sales" page (no form, no DB write); `admin-orders.html` = redirect to the CRM. Catalog cart only builds a WA *request*. Orders are created in the CRM only (`sql/phase35-sales-close-public-order.sql`). |
+| `info-harga.html` | Public **price-change announcement** flyer per channel (anon RPC `get_info_harga`, sell prices only). Old → new price + %, "Simpan gambar" (html2canvas) for WA. Data from CRM Pricelist → 📈 Info Kenaikan Harga (`sql/phase36-info-kenaikan-harga.sql`). |
 | `qr-generator.html` | QR code generator. |
 | `panduan.html`, `investor.html` | Guide / investor pages. |
 | `service-worker.js` | PWA SW. Network-first for HTML, cache-first for assets. |
@@ -99,6 +100,7 @@ Natural "divisions" for focused sessions: **Pricing & Margin**, **Promo & Market
   price is rejected if below `hpp × (1 + promo_floor_pct/100)` (config `promo_floor_pct`).
 - **Bundles** (`promo_bundles` + `promo_bundle_items`): **dual-guarded** — package price
   must be `≥ total_modal × (1 + floor%)` **and** `< total_normal` (must save vs normal).
+- **Scheduled price changes** (`price_changes`, phase36): Zar sets a new HPP + effective date (usually announced on the 25th, effective the 1st). pg_cron `terapkan-kenaikan-harga` (00:05 WITA) writes `products.hpp` on that date via `apply_due_price_changes()`. Don't edit `products.hpp` directly for a future increase; schedule it, or the announcement loses its old price.
 - The CRM is the **brain** that computes safe prices. If a price is copied out to an
   external tool (e.g. a Canva poster), it must still match the CRM's floor-guarded number.
 
