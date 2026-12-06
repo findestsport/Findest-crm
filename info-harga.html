@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Info Harga — Findest Sport</title>
+<meta name="theme-color" content="#e21b1b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800&display=swap">
+<style>
+  /* Flyer info kenaikan harga (customer-facing). Gaya "merah-gelap" dipilih Zar 6 Des 2026.
+     Flyer boleh lebih berwarna dari CRM (FINDEST-DESIGN.md: CRM mono, flyer energik). */
+  :root{ --red:#e21b1b; --ink:#0b0b0b; --card:#161616; --line:#262626; --yel:#ffd21e; --green:#22c55e;
+         --disp:'Anton','Bebas Neue',Impact,sans-serif; --body:'Inter',system-ui,-apple-system,sans-serif; }
+  *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+  body{background:#2a2a2a;font-family:var(--body);color:#fff;-webkit-font-smoothing:antialiased;line-height:1.35}
+  .page{max-width:480px;margin:0 auto;background:var(--ink);min-height:100vh;overflow-x:clip}
+  .disp{font-family:var(--disp);font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.92}
+
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#fff}
+  .top img{height:34px;width:auto;display:block}
+  .top .ch{font:800 11px var(--body);letter-spacing:.08em;color:var(--ink);text-transform:uppercase;text-align:right}
+
+  .hero{position:relative;overflow:hidden;background:var(--red);padding:22px 18px 26px}
+  .hero::before{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;border:28px solid rgba(255,255,255,.12)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(-45deg,var(--ink) 0 10px,transparent 10px 20px)}
+  .hero > *{position:relative}
+  .ribbon{display:inline-block;transform:skew(-10deg);padding:6px 12px;background:var(--ink);color:#fff;font:800 12px var(--body);letter-spacing:.08em}
+  .ribbon > span{display:inline-block;transform:skew(10deg)}
+  .hero h1{font-size:clamp(50px,15vw,68px);margin:14px 0 10px;overflow-wrap:anywhere}
+  .date{display:inline-block;background:var(--ink);color:var(--yel);font:400 clamp(24px,8vw,32px)/1 var(--disp);padding:9px 14px;transform:skew(-8deg)}
+  .date > span{display:inline-block;transform:skew(8deg)}
+  .note{font-size:15px;margin-top:16px;max-width:34ch}
+  .cnt{margin-top:12px;font:700 12px var(--body);letter-spacing:.03em;opacity:.9}
+
+  .sech{display:flex;align-items:center;gap:10px;padding:24px 16px 6px}
+  .sech .disp{font-size:28px}
+  .sech::after{content:"";flex:1;height:4px;background:repeating-linear-gradient(90deg,var(--yel) 0 16px,transparent 16px 24px)}
+  .rows{padding:0 16px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .row .l{min-width:0}
+  .row .rb{font:400 18px/1 var(--disp);text-transform:uppercase;color:#fff}
+  .row .nm{font-size:14px;font-weight:600;color:#d8d8d8;margin-top:3px;overflow-wrap:anywhere}
+  .row .r{text-align:right;flex-shrink:0}
+  .row .ro{font-size:12px;color:#9a9a9a;text-decoration:line-through}
+  .row .rp{font:400 23px/1.05 var(--disp);color:var(--yel);white-space:nowrap}
+  .row .up{display:inline-block;margin-top:4px;padding:2px 7px;font:800 11px var(--body);background:var(--yel);color:var(--ink)}
+  .row .up.down{background:var(--green)}
+
+  .cta{margin-top:26px;background:var(--yel);color:var(--ink);text-align:center;padding:18px 16px;font:400 28px/1 var(--disp);text-transform:uppercase}
+  .cta small{display:block;font:600 13px var(--body);text-transform:none;margin-top:6px}
+  .fine{font-size:11px;color:#9a9a9a;text-align:center;padding:14px 18px 20px}
+
+  .empty{padding:56px 22px;text-align:center;color:#cfcfcf}
+  .empty .disp{font-size:34px;color:#fff;margin-bottom:10px}
+  .skel{height:58px;margin:12px 16px 0;background:linear-gradient(90deg,#1a1a1a,#242424,#1a1a1a);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  /* tombol (gak ikut ke gambar) */
+  .tools{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(11,11,11,.94);border-top:1px solid var(--line)}
+  .tools button{flex:1;height:46px;border:none;border-radius:30px;font:700 14px var(--body);cursor:pointer}
+  .tools .pri{background:#fff;color:var(--ink)}
+  .tools .sec{background:#262626;color:#fff}
+  .tools button:disabled{opacity:.55}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#fff;color:var(--ink);font:600 13px var(--body);padding:10px 16px;border-radius:30px;display:none;z-index:9}
+  @media print{ .tools,.toast{display:none!important} body{background:#fff} .page{max-width:none} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
+</style>
+</head>
+<body>
+<div class="page">
+  <div id="flyer">
+    <div class="top"><img src="logo-findest-mark.png" alt="Findest Sport"><div class="ch" id="ch-label">Info harga</div></div>
+    <div id="body"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </div>
+  <div class="tools" id="tools" style="display:none">
+    <button class="sec" onclick="bagikanLink()">Bagikan link</button>
+    <button class="pri" id="btn-img" onclick="simpanGambar()">Simpan gambar</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB = supabase.createClient(
+  'https://wuejoxgbtvmlrriwlofk.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1ZWpveGdidHZtbHJyaXdsb2ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyNjY1NTQsImV4cCI6MjA5Mjg0MjU1NH0.nq0xlsuXeJNXtb8SisPQ3Ml5fXNy2vguVRJ8pNFGai0'
+);
+const params = new URLSearchParams(location.search);
+let channel = (params.get('ch') || 'konsi').toLowerCase();
+channel = ['bp','beliputus','beli_putus','beli-putus'].includes(channel) ? 'bp' : 'konsi';
+
+const rp = n => 'Rp ' + (Number(n)||0).toLocaleString('id-ID');
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pctTxt = (o,n) => (Math.abs((n-o)/o*100)).toFixed(1).replace('.',',').replace(',0','') + '%';
+// "VECTORLABS Master Whey..." -> nama tanpa brand di depan (brand udah tampil besar)
+const tanpaBrand = (nama, brand) => { const b=(brand||'').trim(); return (b && (nama||'').toUpperCase().startsWith(b.toUpperCase()+' ')) ? nama.slice(b.length+1) : (nama||''); };
+
+let INFO = null;
+
+async function load(){
+  document.getElementById('ch-label').textContent = 'Mitra Findest · ' + (channel==='bp' ? 'Beli Putus' : 'Konsinyasi');
+  const { data, error } = await SB.rpc('get_info_harga', { p_channel: channel });
+  const body = document.getElementById('body');
+  if(error || !data || !data.ok){ body.innerHTML = '<div class="empty"><div class="disp">Gagal memuat</div>Coba refresh halaman ini ya.</div>'; return; }
+  INFO = data;
+  const items = data.items || [];
+  if(!items.length){
+    body.innerHTML = '<div class="empty"><div class="disp">Belum ada perubahan harga</div>Harga masih sama seperti pricelist terakhir. Kalau ada perubahan, info-nya muncul di sini.</div>';
+    return;
+  }
+  const naik = items.filter(r => r.harga_baru > r.harga_lama).length;
+  const sudah = !!data.sudah_berlaku;
+  const judul = sudah ? 'Harga baru<br>berlaku sejak' : 'Harga baru<br>mulai';
+  const note = data.note || (sudah
+    ? 'Beberapa harga sudah menyesuaikan harga terbaru dari supplier. Ini daftar yang berubah.'
+    : 'Beberapa supplier menaikkan harga. Kami kabarin dari sekarang biar gak kaget pas order nanti 🙏');
+  let h = '<div class="hero"><div class="ribbon"><span>INFO HARGA</span></div>'+
+    '<h1 class="disp">'+judul+'</h1><div class="date"><span>'+esc((data.berlaku_txt||'').toUpperCase())+'</span></div>'+
+    '<p class="note">'+esc(note)+'</p>'+
+    '<div class="cnt">'+items.length+' produk berubah · produk lain harga tetap</div></div>';
+  h += '<div class="sech"><span class="disp">Yang berubah</span></div><div class="rows">';
+  items.forEach(r => {
+    const up = r.harga_baru > r.harga_lama;
+    h += '<div class="row"><div class="l"><div class="rb">'+esc(r.brand||'')+'</div><div class="nm">'+esc(tanpaBrand(r.nama, r.brand))+'</div></div>'+
+         '<div class="r"><div class="ro">'+rp(r.harga_lama)+'</div><div class="rp">'+rp(r.harga_baru)+'</div>'+
+         '<div class="up'+(up?'':' down')+'">'+(up?'▲ ':'▼ ')+pctTxt(r.harga_lama, r.harga_baru)+'</div></div></div>';
+  });
+  h += '</div><div class="cta">Hubungi sales Findest<small>Tanya stok &amp; order seperti biasa lewat sales kami</small></div>'+
+       '<div class="fine">Harga '+(channel==='bp'?'Beli Putus':'Konsinyasi')+', belum termasuk ongkir. Harga produk lain tidak berubah.</div>';
+  body.innerHTML = h;
+  document.getElementById('tools').style.display = 'flex';
+  document.title = 'Info Harga ' + (data.berlaku_txt||'') + ' — Findest Sport';
+}
+
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',2600); }
+
+function bagikanLink(){
+  const url = location.href;
+  const text = 'Info harga Findest Sport' + (INFO && INFO.berlaku_txt ? ' (berlaku ' + INFO.berlaku_txt + ')' : '');
+  if(navigator.share){ navigator.share({ title: text, text, url }).catch(()=>{}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(()=>toast('Link tercopy')).catch(()=>prompt('Copy link:', url));
+}
+
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+
+async function simpanGambar(){
+  const btn = document.getElementById('btn-img'); btn.disabled = true; btn.textContent = 'Bikin gambar…';
+  try{
+    if(typeof html2canvas === 'undefined') await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const el = document.getElementById('flyer');
+    const canvas = await html2canvas(el, { scale: 1080 / el.offsetWidth, backgroundColor: '#0b0b0b', useCORS: true, logging: false });
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    const name = 'info-harga-findest-' + (INFO && INFO.berlaku ? INFO.berlaku : 'terbaru') + '-' + channel + '.png';
+    const file = new File([blob], name, { type: 'image/png' });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({ files: [file], title: 'Info harga Findest Sport' }).catch(()=>{});
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+      toast('Gambar tersimpan');
+    }
+  }catch(e){ toast('Gagal bikin gambar, coba lagi'); }
+  btn.disabled = false; btn.textContent = 'Simpan gambar';
+}
+
+load();
+</script>
+</body>
+</html>
