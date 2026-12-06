@@ -9025,14 +9025,13 @@ function updateOfkPreview() {
   if(!items.length) { preview.style.display = 'none'; return; }
   preview.style.display = '';
   const subtotal = items.reduce((s,i)=>s+((i.hargaOverride != null ? i.hargaOverride : (i.konsi.harga||0))*i.qty), 0);
-  const ppn = Math.round(subtotal * 0.11);
-  const total = subtotal + ppn;
+  // Findest bukan PKP: gak ada PPN. Total preview = yang kesimpen di order (total_nilai).
+  const total = subtotal;
   // Jatuh tempo based on payment
   const bayar = document.getElementById('ofk-payment').value;
   const days = terminHari(bayar);
   const jt = days > 0 ? new Date(Date.now()+days*86400000).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) : 'Lunas saat kirim';
   document.getElementById('ofk-subtotal').textContent = fmt(subtotal);
-  document.getElementById('ofk-ppn').textContent = fmt(ppn);
   document.getElementById('ofk-total').textContent = fmt(total);
   document.getElementById('ofk-jt').textContent = jt;
 }
@@ -14880,7 +14879,6 @@ function dcEditCust() {
       <div id="ofk-preview" style="margin-top:14px;padding:12px 14px;background:var(--surface2);border-radius:8px;display:none">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;font-size:12px">
           <div><div style="color:var(--text-muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:700">Subtotal</div><div class="fw6" id="ofk-subtotal">Rp 0</div></div>
-          <div><div style="color:var(--text-muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:700">PPN 11%</div><div class="fw6" id="ofk-ppn">Rp 0</div></div>
           <div><div style="color:var(--text-muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:700">Total</div><div class="fw6 c-teal" id="ofk-total" style="font-size:16px">Rp 0</div></div>
           <div><div style="color:var(--text-muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:700">Jatuh Tempo</div><div class="fw6" id="ofk-jt">-</div></div>
         </div>
