@@ -214,13 +214,28 @@ check the code.
   (`batches.harga_beli`) of the stock actually sold. Never recompute past margins with today's
   `products.hpp`.
 
+### WA konsi bot (Fitness Plus sales from WhatsApp groups)
+- Fonnte device "BOT KONSI" reads only the 10 `Nutrisi Plus <outlet>` groups (`wa_group_outlet`);
+  it **never sends** anything. Edge fn `wa-konsi-webhook` stores messages + photos (private bucket
+  `wa-konsi`) in `wa_konsi_inbox`; edge fn `wa-konsi-proses` (pg_cron every 5 min) reads them with a
+  vision model and writes `wa_konsi_transaksi`.
+- Stock is cut only via RPC `wa_konsi_potong` (FIFO over same outlet+produk rows, allocation kept in
+  `alokasi`) and undone via `wa_konsi_batal`. Auto-cut is gated by config `wa_konsi_auto_potong`
+  (`true`/`false`) plus `auto_ok` (confident, product matched, total = receipt, stock enough).
+- UI: Sales → Konsinyasi → 📲 Penjualan WA (review, manual cut, undo).
+- Because the bot already adds `qty_terjual` daily, the 25th rekap for these outlets must **not**
+  add qty again: it reconciles bot totals vs money received (rekap change still to be built).
+
 ### Tax
 Findest is **not PKP**. Faktur must not show PPN/DPP (config `faktur_ppn` = `off`).
 Do not turn it back on without Fazar's OK.
 
 ### Frozen simulation data — DO NOT TOUCH
-The Nov 2026 orders/invoices/payments (and konsinyasi titipan) are a **simulation run on
-the owner's personal capital** to map 2027. Treat them as **read-only**: don't edit, relink,
+The Nov 2026 orders/invoices/payments are a **simulation run on
+the owner's personal capital** to map 2027.
+**Exception (owner, 6 Dec 2026):** `konsinyasi` rows are **real stock** at the outlets, not frozen.
+The stock-count (SO) baseline rows dated 2026-11-30 (`catatan` starts `SO 30 Nov`) are the source of
+truth, and the WA konsi bot may deduct `qty_terjual` on any active row, Nov-dated ones included. Treat them as **read-only**: don't edit, relink,
 "fix", cancel or delete them. Use them only to test new logic (compute, compare, report).
 - **Don't use the Settings → Reset button.** Its archive step silently drops `payments`
   (it reads the wrong column names) and never archives `konsinyasi`/`batches`, and then

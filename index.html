@@ -1406,6 +1406,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
       <div style="display:flex;gap:4px;background:var(--surface2);border-radius:7px;padding:3px;">
         <button id="konsi-btn-card" onclick="setKonsiView('card')" style="padding:5px 10px;border-radius:5px;border:none;background:var(--teal);color:#fff;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font-body);">&#x229E; Outlet</button>
         <button id="konsi-btn-table" onclick="setKonsiView('table')" style="padding:5px 10px;border-radius:5px;border:none;background:transparent;color:var(--text-muted);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font-body);">&#9776; Tabel</button>
+        <button id="konsi-btn-wa" onclick="setKonsiView('wa')" style="padding:5px 10px;border-radius:5px;border:none;background:transparent;color:var(--text-muted);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font-body);">📲 Penjualan WA</button>
       </div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -1434,6 +1435,30 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
         </tr></thead>
         <tbody id="tb-konsi">
           <tr><td colspan="9"><div class="empty"><div class="spinner"></div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PENJUALAN DARI GRUP WA (bot konsi) -->
+  <div id="konsi-wa-view" style="display:none">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+      <select class="filt" id="kwa-filter-status" onchange="loadKonsiWA()">
+        <option value="">Semua status</option>
+        <option value="perlu">Perlu dicek (bayangan + review)</option>
+        <option value="dipotong">Sudah dipotong</option>
+        <option value="dibatalkan">Dibatalkan</option>
+      </select>
+      <span id="kwa-saklar" style="font-size:12px;color:var(--text-muted)"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Waktu</th><th>Outlet</th><th>Produk</th><th>Qty</th><th>Struk</th>
+          <th>Yakin</th><th>Status</th><th>Catatan bot</th><th>Aksi</th>
+        </tr></thead>
+        <tbody id="tb-konsi-wa">
+          <tr><td colspan="9"><div class="empty">Belum ada data</div></td></tr>
         </tbody>
       </table>
     </div>
@@ -8079,11 +8104,119 @@ function setKonsiView(mode) {
   konsiView = mode;
   document.getElementById('konsi-card-view').style.display = mode === 'card' ? '' : 'none';
   document.getElementById('konsi-table-view').style.display = mode === 'table' ? '' : 'none';
+  const waView = document.getElementById('konsi-wa-view');
+  if(waView) waView.style.display = mode === 'wa' ? '' : 'none';
+  const btnWa = document.getElementById('konsi-btn-wa');
+  if(btnWa) { btnWa.style.background = mode==='wa'?'var(--teal)':'transparent'; btnWa.style.color = mode==='wa'?'#fff':'var(--text-muted)'; }
+  if(mode==='wa') { loadKonsiWA(); return; }
   const btnCard = document.getElementById('konsi-btn-card');
   const btnTable = document.getElementById('konsi-btn-table');
   if(btnCard) { btnCard.style.background = mode==='card'?'var(--teal)':'transparent'; btnCard.style.color = mode==='card'?'#fff':'var(--text-muted)'; }
   if(btnTable) { btnTable.style.background = mode==='table'?'var(--teal)':'transparent'; btnTable.style.color = mode==='table'?'#fff':'var(--text-muted)'; }
   if(mode==='card') renderKonsiCards(); else renderKonsi();
+}
+
+// ── Penjualan dari grup WA Nutrisi Plus (dibaca bot, lihat edge fn wa-konsi-proses) ──
+const KWA_STATUS = {
+  bayangan:   { label: 'Dicatat (belum potong)', color: 'var(--text-muted)' },
+  review:     { label: 'Perlu dicek',            color: 'var(--gold)' },
+  dipotong:   { label: 'Stok dipotong',          color: 'var(--green)' },
+  dibatalkan: { label: 'Dibatalkan',             color: 'var(--red)' },
+  ditolak:    { label: 'Ditolak',                color: 'var(--red)' },
+};
+function kwaEsc(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let kwaRows = [];
+async function loadKonsiWA() {
+  const tb = document.getElementById('tb-konsi-wa');
+  if(!tb) return;
+  tb.innerHTML = '<tr><td colspan="9"><div class="empty"><div class="spinner"></div></div></td></tr>';
+  const f = document.getElementById('kwa-filter-status')?.value || '';
+  let q = sb.from('wa_konsi_transaksi').select('*').order('created_at', { ascending: false }).limit(200);
+  if(f === 'perlu') q = q.in('status', ['bayangan','review']);
+  else if(f) q = q.eq('status', f);
+  const [{ data, error }, { data: sw }] = await Promise.all([
+    q, sb.from('config').select('value').eq('key','wa_konsi_auto_potong').maybeSingle()
+  ]);
+  const swEl = document.getElementById('kwa-saklar');
+  if(swEl) swEl.textContent = String(sw?.value) === 'true'
+    ? 'Potong otomatis: ON (laporan yang yakin & cocok struk langsung motong stok)'
+    : 'Potong otomatis: OFF (bot cuma nyatet, stok belum disentuh)';
+  if(error) { tb.innerHTML = `<tr><td colspan="9"><div class="empty">Gagal memuat: ${kwaEsc(error.message)}</div></td></tr>`; return; }
+  kwaRows = data || [];
+  if(!kwaRows.length) { tb.innerHTML = '<tr><td colspan="9"><div class="empty">Belum ada penjualan dari grup WA</div></td></tr>'; return; }
+  tb.innerHTML = kwaRows.map(t => {
+    const st = KWA_STATUS[t.status] || { label: t.status, color: 'var(--text-muted)' };
+    const waktu = t.created_at ? new Date(t.created_at).toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '-';
+    const yakin = t.confidence != null ? Math.round(Number(t.confidence) * 100) + '%' : '-';
+    let aksi = `<button class="btn btn-ghost btn-sm" onclick="kwaFoto(${t.id})">Foto</button>`;
+    if(t.status === 'bayangan' || t.status === 'review') {
+      aksi += ` <button class="btn btn-success btn-sm" onclick="kwaPotong(${t.id})" ${t.konsi_id ? '' : 'disabled title="Produk belum cocok dengan stok"'}>Potong stok</button>`
+            + ` <button class="btn btn-ghost btn-sm" onclick="kwaBatal(${t.id})">Bukan penjualan</button>`;
+    } else if(t.status === 'dipotong') {
+      aksi += ` <button class="btn btn-danger btn-sm" onclick="kwaBatal(${t.id})">Batalkan potongan</button>`;
+    }
+    return `<tr>
+      <td style="white-space:nowrap">${waktu}</td>
+      <td>${kwaEsc(t.outlet)}</td>
+      <td>${kwaEsc(t.produk)}</td>
+      <td>${t.qty ?? '-'}</td>
+      <td style="white-space:nowrap">${t.total_struk ? fmt(t.total_struk) : '-'}</td>
+      <td>${yakin}</td>
+      <td><span style="color:${st.color};font-weight:600">${st.label}</span></td>
+      <td style="max-width:320px;font-size:11px;color:var(--text-muted)">${kwaEsc(t.alasan)}</td>
+      <td style="white-space:nowrap">${aksi}</td>
+    </tr>`;
+  }).join('');
+}
+async function kwaPotong(id) {
+  const t = kwaRows.find(r => r.id === id);
+  if(!t || !confirm(`Potong stok ${t.qty} × ${t.produk} di ${t.outlet}?`)) return;
+  const { error } = await sb.rpc('wa_konsi_potong', { p_id: id, p_oleh: 'manual' });
+  if(error) { showToast('Gagal potong: ' + error.message, 'error'); return; }
+  showToast('Stok dipotong');
+  await loadKonsiWA(); loadKonsi();
+}
+async function kwaBatal(id) {
+  const t = kwaRows.find(r => r.id === id);
+  if(!t) return;
+  const msg = t.status === 'dipotong'
+    ? `Batalkan potongan ${t.qty} × ${t.produk}? Qty terjual di stok konsi dikembalikan.`
+    : `Tandai ${t.produk} (${t.outlet}) bukan penjualan?`;
+  if(!confirm(msg)) return;
+  const { error } = await sb.rpc('wa_konsi_batal', { p_id: id, p_oleh: null });
+  if(error) { showToast('Gagal: ' + error.message, 'error'); return; }
+  showToast(t.status === 'dipotong' ? 'Potongan dibatalkan' : 'Ditandai bukan penjualan');
+  await loadKonsiWA(); if(t.status === 'dipotong') loadKonsi();
+}
+async function kwaFoto(id) {
+  // foto laporan: semua pesan inbox dari pengirim & grup yang sama dalam batch transaksi ini
+  const { data: first } = await sb.from('wa_konsi_inbox').select('group_id,member,pesan_at').eq('transaksi_id', id).maybeSingle();
+  let rows = [];
+  if(first) {
+    const t0 = new Date(new Date(first.pesan_at).getTime() - 15*60000).toISOString();
+    const t1 = new Date(new Date(first.pesan_at).getTime() + 15*60000).toISOString();
+    const { data } = await sb.from('wa_konsi_inbox').select('media_url,pesan,pesan_at')
+      .eq('group_id', first.group_id).eq('member', first.member).gte('pesan_at', t0).lte('pesan_at', t1).order('pesan_at');
+    rows = data || [];
+  } else {
+    // item ke-2 dst dari laporan yang sama: foto tertaut ke transaksi pertama laporan itu
+    const t = kwaRows.find(r => r.id === id);
+    const { data: prev } = await sb.from('wa_konsi_inbox').select('transaksi_id')
+      .lt('transaksi_id', id).order('transaksi_id', { ascending: false }).limit(1).maybeSingle();
+    const p = prev && kwaRows.find(r => r.id === prev.transaksi_id);
+    if(p && t && p.outlet === t.outlet && Math.abs(new Date(p.created_at) - new Date(t.created_at)) < 120000) return kwaFoto(p.id);
+  }
+  const imgs = rows.filter(r => r.media_url && !r.media_url.startsWith('http'));
+  if(!imgs.length) { showToast('Foto tidak ditemukan', 'error'); return; }
+  const urls = await Promise.all(imgs.map(async r => {
+    const { data } = await sb.storage.from('wa-konsi').createSignedUrl(r.media_url, 600);
+    return data?.signedUrl;
+  }));
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:900;background:rgba(0,0,0,0.85);display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:20px;overflow:auto';
+  ov.onclick = () => ov.remove();
+  ov.innerHTML = urls.filter(Boolean).map(u => `<img src="${u}" style="max-height:85vh;max-width:45vw;border-radius:8px">`).join('');
+  document.body.appendChild(ov);
 }
 
 function renderKonsiCards() {
