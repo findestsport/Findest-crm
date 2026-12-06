@@ -2685,17 +2685,6 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
             </div>
           </div>
         </div>
-        <div class="fg" style="margin-bottom:14px;padding-top:14px;border-top:1px solid var(--border)">
-          <label class="fl">🛒 Order Monitor PIN <span style="font-size:10px;color:var(--text-muted);text-transform:none;letter-spacing:0">(buat tim sales akses dashboard order masuk)</span></label>
-          <input class="fi" type="text" id="cfg-admin_pin" placeholder="241026" maxlength="20" autocapitalize="off" autocorrect="off" spellcheck="false"/>
-          <div style="margin-top:8px;padding:10px;background:var(--surface2);border-radius:8px;font-size:11px;color:var(--text-muted)">
-            <div style="font-weight:600;color:var(--teal);margin-bottom:4px">🔗 Link Order Monitor:</div>
-            <div style="word-break:break-all;color:var(--text)">findestsport.github.io/Findest-crm/admin-orders.html</div>
-            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn btn-primary btn-sm" onclick="window.open('admin-orders.html','_blank')">👀 Preview Order Monitor</button>
-            </div>
-          </div>
-        </div>
         <div style="padding:10px;background:var(--surface2);border-radius:8px;font-size:11px;color:var(--text-muted)">
           <div style="font-weight:600;color:var(--teal);margin-bottom:4px">🔗 Link Catalog Customer:</div>
           <div id="catalog-link-display" style="word-break:break-all;color:var(--text)">findestsport.github.io/Findest-crm/catalog.html</div>
@@ -3135,7 +3124,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
       </div>
       <div class="frow">
         <div class="fg"><label class="fl">Total</label><input class="fi" type="number" id="ord-total"></div>
-        <div class="fg"><label class="fl">Pembayaran</label><select class="fi" id="ord-bayar"><option>Kredit 30 Hari</option><option>Tunai</option><option>Transfer</option></select></div>
+        <div class="fg"><label class="fl">Pembayaran</label><select class="fi" id="ord-bayar"><option>Tunai</option><option>Transfer</option><option>Termin 7 Hari</option><option>Termin 14 Hari</option></select></div>
       </div>
       <div class="fg">
         <label class="fl">👤 Sales PIC</label>
@@ -5421,6 +5410,14 @@ async function addOrd() {
     channel_sistem: custObj?.sistem||null,
     status: 'Proses'
   };
+  // Termin max 14 hari (aturan owner Des 2026). Jatuh tempo dihitung dari tgl order.
+  const _ordDays = terminHari(newOrd.pembayaran);
+  if(_ordDays > 0) {
+    const _d = new Date((newOrd.tgl_order||ymdLocal()) + 'T00:00:00');
+    _d.setDate(_d.getDate() + _ordDays);
+    newOrd.credit_days = _ordDays;
+    newOrd.due_date = ymdLocal(_d);
+  }
 
   const { error } = await sb.from('orders').insert(newOrd);
   if(error) { showToast(error.message,'error'); return; }
@@ -5451,6 +5448,11 @@ async function addInv() {
     status: document.getElementById('inv-status')?.value || 'Pending',
     sales_pic: document.getElementById('inv-sales-pic')?.value || oldInv?.sales_pic || null
   };
+  // Termin max 14 hari dari tgl faktur. Faktur lama yg JT-nya gak diubah tetap boleh disimpan.
+  if(newInv.jatuh_tempo && (!oldInv || oldInv.jatuh_tempo !== newInv.jatuh_tempo || oldInv.tgl_invoice !== newInv.tgl_invoice)) {
+    const _maxJt = new Date(newInv.tgl_invoice + 'T00:00:00'); _maxJt.setDate(_maxJt.getDate() + TERMIN_MAX_HARI);
+    if(newInv.jatuh_tempo > ymdLocal(_maxJt)) { showToast(`Jatuh tempo maksimal ${TERMIN_MAX_HARI} hari dari tanggal faktur (paling lambat ${ymdLocal(_maxJt)}).`,'error'); return; }
+  }
   // No faktur = identitas tagihan (udah dicetak / dikirim WA ke customer).
   // Cuma dibikin waktu faktur baru, JANGAN diganti waktu edit.
   if(!editId) newInv.no_invoice = 'INV-' + Date.now();
@@ -8997,7 +8999,7 @@ function updateOfkPreview() {
   const total = subtotal + ppn;
   // Jatuh tempo based on payment
   const bayar = document.getElementById('ofk-payment').value;
-  const days = bayar==='Termin 3 Hari'?3: bayar==='Termin 7 Hari'?7: bayar==='Termin 30 Hari'?30: 0;
+  const days = terminHari(bayar);
   const jt = days > 0 ? new Date(Date.now()+days*86400000).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) : 'Lunas saat kirim';
   document.getElementById('ofk-subtotal').textContent = fmt(subtotal);
   document.getElementById('ofk-ppn').textContent = fmt(ppn);
@@ -9015,7 +9017,7 @@ async function submitOrderFromKonsi() {
   if(!cust) { showToast('Customer ga ketemu','error'); return; }
   const bayar = document.getElementById('ofk-payment').value;
   const catatan = document.getElementById('ofk-catatan').value.trim();
-  const days = bayar==='Termin 3 Hari'?3: bayar==='Termin 7 Hari'?7: bayar==='Termin 30 Hari'?30: 0;
+  const days = terminHari(bayar);
   const dueDate = days > 0 ? ymdLocal(new Date(Date.now()+days*86400000)) : null;
 
   // ════ GUARD: qty gak boleh lebih dari sisa titipan tersedia (cegah sisa minus / omzet dobel) ════
@@ -9745,7 +9747,7 @@ function pilihOrdCust(nama, tipe, sistem) {
       infoBox.style.display = '';
     }
     const bayarEl = document.getElementById('ord-bayar');
-    if(bayarEl) bayarEl.value = isBeliPutus ? 'Tunai' : 'Kredit 30 Hari';
+    if(bayarEl) bayarEl.value = 'Tunai';
   }
   document.getElementById('ord-produk-search')?.focus();
 }
@@ -10323,12 +10325,19 @@ async function deleteDel(id) {
 // INTEGRATIONS
 // ════════════════════════════════════════════
 
+// Termin pembayaran: max 14 hari (aturan owner, Des 2026). "Kredit/Termin 30 Hari" = label lama, gak dipakai lagi.
+const TERMIN_MAX_HARI = 14;
+function terminHari(bayar) {
+  const m = /^Termin (\d+) Hari$/.exec(bayar||'');
+  return m ? Math.min(parseInt(m[1]), TERMIN_MAX_HARI) : 0;
+}
+
 // Order → Auto create invoice
 async function createInvoiceFromOrder(orderId) {
   const order = cache.orders.find(o=>o.id===orderId);
   if(!order) return;
   const noInv = 'INV-'+Date.now();
-  const jatuhTempo = ymdLocal(new Date(Date.now() + 30*24*60*60*1000));
+  const jatuhTempo = ymdLocal(new Date(Date.now() + TERMIN_MAX_HARI*24*60*60*1000));
   const { error } = await sb.from('invoices').insert([{
     no_invoice: noInv,
     customer_nama: order.customer_nama,
@@ -11169,7 +11178,7 @@ function onOrdCustChange() {
 
   // Auto set pembayaran berdasarkan sistem
   const bayarEl = document.getElementById('ord-bayar');
-  if(bayarEl) bayarEl.value = isBeliPutus ? 'Tunai' : 'Kredit 30 Hari';
+  if(bayarEl) bayarEl.value = 'Tunai';
 
   // Re-kalkulasi total dengan markup yang benar
   recalcOrderTotal();
@@ -14489,7 +14498,7 @@ function dcBuatInvoice() {
   document.getElementById('inv-cust').value = _dcCustomer.nama;
   const today = ymdLocal();
   document.getElementById('inv-tgl').value = today;
-  const jt = new Date(); jt.setDate(jt.getDate()+30);
+  const jt = new Date(); jt.setDate(jt.getDate()+TERMIN_MAX_HARI);
   document.getElementById('inv-jt').value = ymdLocal(jt);
   resetInvEditMode();
   nav('finance');
@@ -14740,7 +14749,7 @@ function dcEditCust() {
             <option value="QRIS">💳 QRIS</option>
             <option value="Termin 3 Hari">📆 Termin 3 Hari</option>
             <option value="Termin 7 Hari">📆 Termin 7 Hari</option>
-            <option value="Termin 30 Hari">📆 Termin 30 Hari</option>
+            <option value="Termin 14 Hari">📆 Termin 14 Hari</option>
           </select>
         </div>
       </div>
