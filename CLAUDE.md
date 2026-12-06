@@ -232,11 +232,12 @@ Do not turn it back on without Fazar's OK.
 
 ### Frozen simulation data — DO NOT TOUCH
 The Nov 2026 orders/invoices/payments are a **simulation run on
-the owner's personal capital** to map 2027.
-**Exception (owner, 6 Dec 2026):** `konsinyasi` rows are **real stock** at the outlets, not frozen.
-The stock-count (SO) baseline rows dated 2026-11-30 (`catatan` starts `SO 30 Nov`) are the source of
-truth, and the WA konsi bot may deduct `qty_terjual` on any active row, Nov-dated ones included. Treat them as **read-only**: don't edit, relink,
+the owner's personal capital** to map 2027. Treat them as **read-only**: don't edit, relink,
 "fix", cancel or delete them. Use them only to test new logic (compute, compare, report).
+- **Exception (owner, 6 Dec 2026):** `konsinyasi` rows are **real stock** at the outlets, not frozen.
+  The latest stock count (SO) is the source of truth (rows dated 2026-11-30 with `catatan` starting
+  `SO 30 Nov` for pharmacies/partner gyms). The WA konsi bot may deduct `qty_terjual` on any active
+  row, Nov-dated ones included.
 - **Don't use the Settings → Reset button.** Its archive step silently drops `payments`
   (it reads the wrong column names) and never archives `konsinyasi`/`batches`, and then
   the wipe runs anyway. Closing the simulation for 2027 needs a separate, verified procedure.
