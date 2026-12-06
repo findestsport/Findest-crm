@@ -1929,7 +1929,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn btn-ghost" onclick="openPlPage('konsi')">👁️ Lihat</button>
           <button class="btn btn-ghost" onclick="copyPlLink('konsi')">🔗 Copy link</button>
-          <button class="btn btn-primary" onclick="broadcastPL('konsi')">📢 Broadcast</button>
+          <button class="btn btn-primary" disabled title="Dikunci sampai ada aturan opt-in customer" style="opacity:.45;cursor:not-allowed">🔒 Broadcast dikunci</button><div style="flex-basis:100%;font-size:11px;color:var(--text-muted)">Broadcast WA dikunci sementara sampai ada aturan opt-in customer. Pakai Copy link dulu.</div>
         </div>
       </div>
       <div class="card">
@@ -1938,7 +1938,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn btn-ghost" onclick="openPlPage('bp')">👁️ Lihat</button>
           <button class="btn btn-ghost" onclick="copyPlLink('bp')">🔗 Copy link</button>
-          <button class="btn btn-primary" onclick="broadcastPL('bp')">📢 Broadcast</button>
+          <button class="btn btn-primary" disabled title="Dikunci sampai ada aturan opt-in customer" style="opacity:.45;cursor:not-allowed">🔒 Broadcast dikunci</button><div style="flex-basis:100%;font-size:11px;color:var(--text-muted)">Broadcast WA dikunci sementara sampai ada aturan opt-in customer. Pakai Copy link dulu.</div>
         </div>
       </div>
     </div>
@@ -2021,7 +2021,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
           <button class="btn btn-ghost" onclick="openPromoPage('konsi')">👁️ Lihat flyer</button>
           <button class="btn btn-ghost" onclick="copyPromoLink('konsi')">🔗 Copy link</button>
           <button class="btn btn-ghost" onclick="openPosterData('konsi')">🎨 Lihat data poster</button>
-          <button class="btn btn-primary" onclick="broadcastPromo('konsi')">📢 Broadcast</button>
+          <button class="btn btn-primary" disabled title="Dikunci sampai ada aturan opt-in customer" style="opacity:.45;cursor:not-allowed">🔒 Broadcast dikunci</button><div style="flex-basis:100%;font-size:11px;color:var(--text-muted)">Broadcast WA dikunci sementara sampai ada aturan opt-in customer. Pakai Copy link dulu.</div>
         </div>
       </div>
       <div class="card">
@@ -2031,7 +2031,7 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
           <button class="btn btn-ghost" onclick="openPromoPage('bp')">👁️ Lihat flyer</button>
           <button class="btn btn-ghost" onclick="copyPromoLink('bp')">🔗 Copy link</button>
           <button class="btn btn-ghost" onclick="openPosterData('bp')">🎨 Lihat data poster</button>
-          <button class="btn btn-primary" onclick="broadcastPromo('bp')">📢 Broadcast</button>
+          <button class="btn btn-primary" disabled title="Dikunci sampai ada aturan opt-in customer" style="opacity:.45;cursor:not-allowed">🔒 Broadcast dikunci</button><div style="flex-basis:100%;font-size:11px;color:var(--text-muted)">Broadcast WA dikunci sementara sampai ada aturan opt-in customer. Pakai Copy link dulu.</div>
         </div>
       </div>
     </div>
@@ -13409,6 +13409,7 @@ function copyPlLink(ch){
   (navigator.clipboard?.writeText(url) || Promise.reject()).then(()=>showToast('🔗 Link '+(ch==='bp'?'Beli Putus':'Konsi')+' tercopy')).catch(()=>prompt('Copy link:',url));
 }
 async function broadcastPL(ch){
+  showToast('🔒 Broadcast WA dikunci sementara sampai ada aturan opt-in customer.','error'); return;
   const label = ch==='bp'?'Beli Putus':'Konsinyasi';
   if(!confirm('Broadcast link pricelist '+label+' ke SEMUA customer '+label+' via WhatsApp?\n\nTiap customer dapet 1 pesan (makan kuota Fonnte).')) return;
   showToast('📡 Mengirim broadcast '+label+'...','info');
@@ -13583,6 +13584,7 @@ async function testBroadcastPromo(ch){
   else { showToast('⚠️ '+(chk?.error||'Masuk antrian, cek WA lu')); }
 }
 async function broadcastPromo(ch){
+  showToast('🔒 Broadcast WA dikunci sementara sampai ada aturan opt-in customer.','error'); return;
   const label = ch==='bp'?'Beli Putus':'Konsinyasi';
   if(!confirm('Broadcast PROMO ke SEMUA customer '+label+' via WhatsApp?\n\nTiap customer dapet 1 pesan (makan kuota Fonnte).')) return;
   showToast('📡 Mengirim broadcast promo '+label+'...','info');
