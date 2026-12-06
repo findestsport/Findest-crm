@@ -693,6 +693,13 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
   .inv-chips{overflow-x:auto;}
 }
 
+/* ════ UI LAYER · VALIDASI INLINE (VectorLab gate 6) ════
+   Error muncul di bawah field: pas blur pertama (field wajib kosong) atau pas Simpan.
+   Hilang begitu user ngetik/milih lagi. Tombol Simpan gak pernah di-disable. */
+.fi.f-invalid,.search.f-invalid,.filt.f-invalid,[aria-invalid="true"].fi{border-color:var(--red)!important;box-shadow:0 0 0 1px var(--red)!important;}
+.f-err{color:var(--red);font-size:12px;font-weight:500;line-height:1.35;margin-top:4px;}
+.f-err[hidden]{display:none;}
+
 </style>
 </head>
 <body>
@@ -3476,6 +3483,63 @@ const SUPABASE_URL = 'https://wuejoxgbtvmlrriwlofk.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1ZWpveGdidHZtbHJyaXdsb2ZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyNjY1NTQsImV4cCI6MjA5Mjg0MjU1NH0.nq0xlsuXeJNXtb8SisPQ3Ml5fXNy2vguVRJ8pNFGai0';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// ════ UX · VALIDASI INLINE (VectorLab gate 6) ════
+// fieldErr(id,msg): tandai field + pesan di bawahnya. cekForm([[id,msg,ok?],...]): cek semua,
+// tampilkan semua error, scroll+fokus ke yang pertama, return true kalau aman.
+// Field wajib (FIELD_WAJIB) juga dicek pas blur pertama. Error hilang pas user ngetik/ganti nilai.
+function _fEl(id){ return typeof id==='string' ? document.getElementById(id) : id; }
+function fieldErr(id, msg){
+  const el=_fEl(id);
+  if(!el || el.type==='hidden' || el.offsetParent===null){ showToast(msg,'error'); return false; }
+  el.classList.add('f-invalid'); el.setAttribute('aria-invalid','true');
+  const sid=(el.id||'f')+'-err';
+  let slot=document.getElementById(sid);
+  if(!slot){ slot=document.createElement('div'); slot.className='f-err'; slot.id=sid; slot.setAttribute('role','alert'); el.insertAdjacentElement('afterend',slot); }
+  slot.textContent=msg; slot.hidden=false;
+  el.setAttribute('aria-describedby',sid);
+  return false;
+}
+function fieldOk(id){
+  const el=_fEl(id); if(!el) return;
+  el.classList.remove('f-invalid'); el.removeAttribute('aria-invalid');
+  const slot=document.getElementById((el.id||'f')+'-err'); if(slot) slot.hidden=true;
+}
+function cekForm(rules){
+  let first=null;
+  rules.forEach(([id,msg,ok])=>{
+    const el=_fEl(id);
+    const good = (ok===undefined) ? !!(el && String(el.value||'').trim()) : !!ok;
+    if(good){ if(el) fieldOk(el); return; }
+    fieldErr(id,msg);
+    if(!first && el && el.offsetParent!==null) first=el;
+  });
+  if(first){ try{ first.scrollIntoView({block:'center',behavior:'smooth'}); first.focus({preventScroll:true}); }catch(e){} }
+  return !rules.some(([id,msg,ok])=>{ const el=_fEl(id); return (ok===undefined) ? !(el && String(el.value||'').trim()) : !ok; });
+}
+const FIELD_WAJIB = {
+  'cust-nama':'Isi nama outlet/customer', 'ord-cust-search':'Pilih customer dari daftar', 'inv-cust':'Isi nama customer',
+  'exp-ket':'Isi keterangan pengeluaran', 'del-cust-search':'Pilih customer dari daftar', 'emp-nama':'Isi nama karyawan',
+  'ntc-judul':'Isi judul pengumuman', 'ntc-isi':'Isi pengumuman-nya', 'inv-nama':'Isi nama yang diundang',
+  'konsi-outlet-search':'Pilih outlet dari daftar', 'konsi-produk-search':'Pilih produk dari daftar',
+  'edit-exp-ket':'Isi keterangan pengeluaran', 'eo-nama':'Isi nama outlet', 'bat-jumlah':'Isi jumlah barang masuk',
+  'vis-tanggal':'Pilih tanggal kunjungan', 'pay-tanggal':'Pilih tanggal bayar', 'pay-jumlah':'Isi jumlah bayar',
+  'lv-mulai':'Pilih tanggal mulai', 'lv-selesai':'Pilih tanggal selesai', 'bnd-nama':'Isi nama paket',
+  'bnd-harga':'Isi harga paket', 'ap-nama':'Isi nama produk', 'ep-nama':'Isi nama produk', 'retur-qty':'Isi qty retur (minimal 1)'
+};
+document.addEventListener('focusout', e=>{
+  const el=e.target; if(!el || !el.id || !FIELD_WAJIB[el.id]) return;
+  setTimeout(()=>{ // tunggu klik dropdown search keisi dulu
+    if(el.offsetParent===null) return;
+    if(!String(el.value||'').trim()) fieldErr(el, FIELD_WAJIB[el.id]); else fieldOk(el);
+  }, 200);
+});
+['input','change'].forEach(ev=>document.addEventListener(ev, e=>{
+  const el=e.target; if(el && el.getAttribute && el.getAttribute('aria-invalid')==='true') fieldOk(el);
+}, true));
+document.addEventListener('DOMContentLoaded', ()=>{
+  Object.keys(FIELD_WAJIB).forEach(id=>{ const el=document.getElementById(id); if(el) el.setAttribute('aria-required','true'); });
+});
+
 let currentUser = null;
 let currentProfile = null;
 let cache = { customers:[], outlets:[], products:[], orders:[], invoices:[], employees:[], deliveries:[], expenses:[] };
@@ -3970,6 +4034,8 @@ function gtab(id, btn) {
 }
 
 function openMo(id) {
+  // Buka modal = mulai bersih: buang error validasi inline sisa sebelumnya
+  document.querySelectorAll('#'+id+' [aria-invalid="true"]').forEach(el=>fieldOk(el));
   // Populate Sales PIC dropdown
   if(['mo-ord','mo-inv'].includes(id)) {
     const salesEmps = (cache.employees||[]).filter(e => e.status==='Aktif' && ['Sales','GM'].includes(e.divisi));
@@ -4226,7 +4292,7 @@ async function loadAllData() {
     ['btn-add-kpi-sales','btn-add-kpi-finance','btn-add-kpi-gudang','btn-add-kpi-hr'].forEach(id => {
       const el = document.getElementById(id); if(el) el.style.display = '';
     });
-    document.getElementById('kpi-filter-bulan').value = String(new Date().getMonth()+1).padStart(2,'0');
+    const kpiBulan = document.getElementById('kpi-filter-bulan'); if(kpiBulan) kpiBulan.value = String(new Date().getMonth()+1).padStart(2,'0');
   }
   // Hide Payroll tab + Gaji column for non-GM/HR roles (admin, sales, etc)
   if(role !== 'gm' && role !== 'hr') {
@@ -4820,7 +4886,8 @@ function updateDashboard() {
     const divisi = currentProfile?.divisi || '';
     const isGM = role === 'gm' || divisi === 'GM' || role === 'owner' || divisi === 'Owner';
     siSection.style.display = isGM ? 'block' : 'none';
-    if(isGM) updateSalesIntel('3m');
+    // updateSalesIntel ada di <script> berikutnya: kalau dipanggil sebelum script itu ke-parse, tunda sampai DOM siap
+    if(isGM){ if(typeof updateSalesIntel==='function') updateSalesIntel('3m'); else document.addEventListener('DOMContentLoaded',()=>{ if(typeof updateSalesIntel==='function') updateSalesIntel('3m'); },{once:true}); }
   }
 }
 
@@ -5309,7 +5376,7 @@ function updatePnL() {
 // ════════════════════════════════════════════
 async function addCust() {
   const nama = document.getElementById('cust-nama').value.trim();
-  if(!nama) { alert('Nama wajib diisi!'); return; }
+  if(!nama) { fieldErr('cust-nama','Isi nama outlet/customer'); return; }
 
   const newCust = {
     nama,
@@ -5334,7 +5401,7 @@ async function addCust() {
 
 async function addOrd() {
   const cust = document.getElementById('ord-cust').value.trim();
-  if(!cust) { alert('Customer wajib diisi!'); return; }
+  if(!cust) { fieldErr('ord-cust-search','Pilih customer dari daftar'); return; }
 
   // Parse item order → produk_json (dibaca invoice buat rincian + trigger buat potong stok)
   let _ordItems = [];
@@ -5367,7 +5434,7 @@ async function addOrd() {
 
 async function addInv() {
   const cust = document.getElementById('inv-cust').value.trim();
-  if(!cust) { alert('Customer wajib diisi!'); return; }
+  if(!cust) { fieldErr('inv-cust','Isi nama customer'); return; }
 
   const custData = cache.customers?.find(c => c.nama === cust);
   const modal = document.getElementById('mo-inv');
@@ -5403,7 +5470,7 @@ async function addInv() {
 
 async function addExp() {
   const ket = document.getElementById('exp-ket').value.trim();
-  if(!ket) { alert('Keterangan wajib diisi!'); return; }
+  if(!ket) { fieldErr('exp-ket','Isi keterangan pengeluaran'); return; }
 
   const newExp = {
     tgl: document.getElementById('exp-tgl').value || ymdLocal(),
@@ -5497,8 +5564,7 @@ async function saveDel() {
   const editId = document.getElementById('del-edit-id').value;
   const cust = document.getElementById('del-cust').value?.trim() || document.getElementById('del-cust-search').value?.trim();
   const produk = document.getElementById('del-produk').value.trim();
-  if (!cust) { showToast('Customer wajib diisi!', 'error'); return; }
-  if (!produk) { showToast('Pilih produk minimal 1!', 'error'); return; }
+  if(!cekForm([['del-cust-search','Pilih customer dari daftar',!!cust],['del-produk-search','Tambah minimal 1 produk',!!produk]])) return;
 
   // Recalc prices before saving
   let produkFinal = produk;
@@ -5541,7 +5607,7 @@ const addDel = saveDel;
 
 async function addEmp() {
   const nama = document.getElementById('emp-nama').value.trim();
-  if(!nama) { alert('Nama wajib diisi!'); return; }
+  if(!nama) { fieldErr('emp-nama','Isi nama karyawan'); return; }
 
   const newEmp = {
     nama,
@@ -6083,7 +6149,7 @@ async function deleteNotice(noticeId) {
 async function submitNotice() {
   const judul = document.getElementById('ntc-judul').value.trim();
   const isi = document.getElementById('ntc-isi').value.trim();
-  if(!judul||!isi) { showToast('Judul dan isi wajib!','error'); return; }
+  if(!cekForm([['ntc-judul','Isi judul pengumuman',!!judul],['ntc-isi','Isi pengumuman-nya',!!isi]])) return;
 
   const payload = {
     judul, isi,
@@ -6708,7 +6774,7 @@ async function generateInvite() {
   const nama = document.getElementById('inv-nama')?.value.trim();
   const divisi = document.getElementById('inv-divisi')?.value;
   const role = document.getElementById('inv-role')?.value;
-  if(!nama) { showToast('Nama wajib diisi!','error'); return; }
+  if(!nama) { fieldErr('inv-nama','Isi nama yang diundang'); return; }
 
   const code = btoa(JSON.stringify({nama, divisi, role, exp: Date.now() + 7*24*60*60*1000}));
   const url = window.location.origin + window.location.pathname + '?invite=' + code;
@@ -6990,7 +7056,7 @@ async function loadKPIDivisi(divisi, bulanId, tahunId, containerId) {
 async function saveKPI() {
   const empSel = document.getElementById('kpi-emp-id');
   const emp = cache.employees.find(e=>e.id===parseInt(empSel?.value));
-  if(!emp) { showToast('Pilih karyawan!','error'); return; }
+  if(!emp) { fieldErr('kpi-emp-id','Pilih karyawan'); return; }
 
   const { error } = await sb.from('kpi').insert([{
     employee_id: emp.id,
@@ -7249,7 +7315,7 @@ async function approveExpense() {
 async function rejectExpense() {
   const id = document.getElementById('approve-exp-id').value;
   const note = document.getElementById('approve-note').value;
-  if(!note) { showToast('Catatan penolakan wajib diisi!','error'); return; }
+  if(!note) { fieldErr('approve-note','Tulis alasan penolakan dulu'); return; }
   const { error } = await sb.from('expenses').update({
     approval_status: 'rejected',
     approved_by: currentProfile.nama,
@@ -7345,7 +7411,7 @@ async function saveCust() {
     sales_pic: salesPicVal || null,
     markup_pct: (function(){ const v = parseFloat(document.getElementById('cust-markup-pct')?.value); return isNaN(v) ? null : v; })(),
   };
-  if(!data.nama) { showToast('Nama wajib!','error'); return; }
+  if(!data.nama) { fieldErr('cust-nama','Isi nama outlet/customer'); return; }
   const { error } = editId
     ? await sb.from('customers').update(data).eq('id', parseInt(editId))
     : await sb.from('customers').insert({...data, status:'Aktif'});
@@ -8561,7 +8627,7 @@ function editKonsi(id) {
 async function saveKonsi() {
   const outlet = document.getElementById('konsi-outlet')?.value || document.getElementById('konsi-outlet-search')?.value?.split(' (')[0]?.trim();
   const produk = document.getElementById('konsi-produk')?.value || document.getElementById('konsi-produk-search')?.value?.trim();
-  if(!outlet || !produk) { showToast('Outlet dan produk wajib diisi!','error'); return; }
+  if(!cekForm([['konsi-outlet-search','Pilih outlet dari daftar',!!outlet],['konsi-produk-search','Pilih produk dari daftar',!!produk]])) return;
 
   const editId = document.getElementById('konsi-edit-id')?.value;
   const prevKonsi = editId ? allKonsi.find(k => String(k.id) === String(editId)) : null;
@@ -8941,7 +9007,7 @@ function updateOfkPreview() {
 
 async function submitOrderFromKonsi() {
   const custId = parseInt(document.getElementById('ofk-customer').value);
-  if(!custId) { showToast('Pilih customer dulu','error'); return; }
+  if(!custId) { fieldErr('ofk-customer','Pilih customer dulu'); return; }
   const items = Object.values(ofkSelected);
   if(!items.length) { showToast('Pilih minimal 1 item','error'); return; }
 
@@ -9216,7 +9282,7 @@ function updateRekapSummary() {
 
 async function submitRekapBulanan() {
   const bulanVal = document.getElementById('rekap-bulan-input')?.value;
-  if(!bulanVal) { alert('Pilih bulan dulu'); return; }
+  if(!bulanVal) { fieldErr('rekap-bulan-input','Pilih bulan dulu'); return; }
   const bulanStart = bulanVal + '-01';
   const rows = document.querySelectorAll('#tb-rekap-form tr[data-konsi]');
   const inserts = [];
@@ -9559,7 +9625,8 @@ async function doReturKonsi() {
   const transferKe = document.getElementById('retur-transfer-ke').value.trim() || null;
   const alasan = document.getElementById('retur-alasan').value.trim() || null;
   const tgl = document.getElementById('retur-tgl').value || null;
-  if(!konsiId || qty <= 0) { showToast('Qty retur harus > 0','error'); return; }
+  if(!konsiId) { showToast('Data konsinyasi gak ketemu, tutup lalu buka lagi','error'); return; }
+  if(qty <= 0) { fieldErr('retur-qty','Isi qty retur (minimal 1)'); return; }
 
   const { data, error } = await sb.rpc('retur_from_konsi', {
     p_konsi_id: konsiId,
@@ -10165,7 +10232,7 @@ async function saveEditExp() {
   const kategori = document.getElementById('edit-exp-kat').value;
   const keterangan = document.getElementById('edit-exp-ket').value.trim();
   const nominal = parseRp(document.getElementById('edit-exp-nominal').value);
-  if(!keterangan) { showToast('Keterangan wajib diisi!','error'); return; }
+  if(!keterangan) { fieldErr('edit-exp-ket','Isi keterangan pengeluaran'); return; }
   const { error } = await sb.from('expenses').update({ tgl, kategori, keterangan, nominal }).eq('id', id);
   if(error) { showToast(error.message,'error'); return; }
   showToast('✅ Pengeluaran berhasil diupdate!');
@@ -10199,7 +10266,7 @@ async function editOutlet(id) {
 async function saveEditOutlet() {
   const id = document.getElementById('eo-id').value;
   const nama = document.getElementById('eo-nama').value.trim();
-  if(!nama) { showToast('Nama outlet wajib diisi!','error'); return; }
+  if(!nama) { fieldErr('eo-nama','Isi nama outlet'); return; }
   const payload = {
     nama,
     tipe: document.getElementById('eo-tipe').value,
@@ -10420,8 +10487,7 @@ async function saveOutletStok() {
   if(!currentOutletId) return;
   const product_id = parseInt(document.getElementById('os-product-id')?.value);
   const qty = parseInt(document.getElementById('os-qty')?.value);
-  if(!product_id) { showToast('Pilih produk dulu','error'); return; }
-  if(!qty || qty < 0) { showToast('Qty invalid','error'); return; }
+  if(!cekForm([['os-product-id','Pilih produk dulu',!!product_id],['os-qty','Isi qty (angka lebih dari 0)',!!qty && qty>=0]])) return;
   const prod = cache.products?.find(p=>p.id===product_id);
   const payload = {
     outlet_id: currentOutletId,
@@ -11231,7 +11297,7 @@ function addProdukToOrder() {
   const hargaProduk = parseInt(hiddenSel?.getAttribute('data-harga'))||0;
   const qty = parseInt(document.getElementById('ord-produk-qty')?.value)||1;
   
-  if(!namaProduk) { showToast('Pilih produk dulu!','error'); return; }
+  if(!namaProduk) { fieldErr('ord-produk-search','Pilih produk dari daftar'); return; }
 
   // Cek stok — BLOK kalau order ngelebihin stok gudang (termasuk yang udah di keranjang)
   const prod = (cache.products||[]).find(p => p.nama === namaProduk);
@@ -11334,7 +11400,7 @@ function addProdukToDelivery() {
   const harga = parseInt(hiddenSel?.getAttribute('data-harga'))||0;
   const qty = parseInt(document.getElementById('del-produk-qty')?.value)||1;
 
-  if(!nama) { showToast('Pilih produk dulu!','error'); return; }
+  if(!nama) { fieldErr('del-produk-search','Pilih produk dari daftar'); return; }
 
   const prod = (cache.products||[]).find(p => p.nama === nama);
   if(prod && (prod.stok||0) < qty) {
@@ -11645,7 +11711,7 @@ async function saveBatch() {
   const harga = parseInt(document.getElementById('bat-harga')?.value)||0;
   const tgl_masuk = document.getElementById('bat-tgl-masuk')?.value;
   const expired = document.getElementById('bat-expired')?.value;
-  if(!produk_nama || !jumlah) { showToast('Produk dan jumlah wajib diisi!','error'); return; }
+  if(!cekForm([['bat-produk','Pilih produk',!!produk_nama],['bat-jumlah','Isi jumlah barang masuk',!!jumlah]])) return;
   const { error } = await sb.from('batches').insert([{
     produk_nama, brand, jumlah_masuk: jumlah, jumlah_sisa: jumlah,
     harga_beli: harga, tanggal_masuk: tgl_masuk||null,
@@ -11775,7 +11841,7 @@ async function saveVisitLog() {
   // Handle outlet baru
   if(outlet_nama === '__new__') {
     outlet_nama = document.getElementById('vis-outlet-manual')?.value.trim();
-    if(!outlet_nama) { showToast('Nama outlet baru wajib diisi!','error'); return; }
+    if(!outlet_nama) { fieldErr('vis-outlet-manual','Isi nama outlet baru'); return; }
     // Auto-save outlet baru ke DB supaya muncul di semua divisi
     const { error: outErr } = await sb.from('outlets').insert([{
       nama: outlet_nama, tipe: 'Lainnya', kota: 'Bali', status: 'Aktif'
@@ -11788,7 +11854,7 @@ async function saveVisitLog() {
     // Lanjut walau error (outlet mungkin sudah ada)
   }
 
-  if(!tanggal || !outlet_nama) { showToast('Tanggal dan outlet wajib diisi!','error'); return; }
+  if(!cekForm([['vis-tanggal','Pilih tanggal kunjungan',!!tanggal],['vis-outlet-search','Pilih outlet dari daftar',!!outlet_nama]])) return;
   const { error } = await sb.from('visit_logs').insert([{
     sales_nama: currentProfile?.nama || 'Unknown',
     outlet_nama, tanggal, kondisi_stok, feedback, action
@@ -12032,7 +12098,7 @@ async function savePayment() {
   const jumlah = parseRp(document.getElementById('pay-jumlah')?.value)||0;
   const metode = document.getElementById('pay-metode')?.value;
   const keterangan = document.getElementById('pay-keterangan')?.value.trim();
-  if(!tanggal_bayar || !customer_nama || !jumlah) { showToast('Tanggal, customer, dan jumlah wajib diisi!','error'); return; }
+  if(!cekForm([['pay-tanggal','Pilih tanggal bayar',!!tanggal_bayar],['pay-customer','Pilih customer',!!customer_nama],['pay-jumlah','Isi jumlah bayar',!!jumlah]])) return;
   const payload = { tanggal_bayar, customer_nama, jumlah, metode, keterangan };
   if(invoice_id) payload.invoice_id = parseInt(invoice_id);
   const { error } = await sb.from('payments').insert([payload]);
@@ -12139,7 +12205,7 @@ async function saveLeave() {
   const tanggal_mulai = document.getElementById('lv-mulai')?.value;
   const tanggal_selesai = document.getElementById('lv-selesai')?.value;
   const alasan = document.getElementById('lv-alasan')?.value.trim();
-  if(!employee_nama || !tanggal_mulai || !tanggal_selesai) { showToast('Semua field wajib diisi!','error'); return; }
+  if(!cekForm([['lv-emp','Pilih karyawan',!!employee_nama],['lv-mulai','Pilih tanggal mulai',!!tanggal_mulai],['lv-selesai','Pilih tanggal selesai',!!tanggal_selesai]])) return;
   const emp = cache.employees?.find(e=>e.nama===employee_nama);
   const { error } = await sb.from('leaves').insert([{
     employee_nama, divisi: emp?.divisi||'', jenis, tanggal_mulai, tanggal_selesai, alasan, status: 'Pending'
@@ -12532,8 +12598,7 @@ function addPOItem() {
   const qty = parseInt(document.getElementById('po-produk-qty')?.value)||1;
   const hargaRaw = (document.getElementById('po-produk-harga')?.value||'0').toString().replace(/\./g,'').replace(/[^0-9]/g,'');
   const harga = parseInt(hargaRaw)||0;
-  if(!nama) { showToast('Nama produk wajib!','error'); return; }
-  if(qty<=0) { showToast('Qty harus lebih dari 0!','error'); return; }
+  if(!cekForm([['po-produk-search','Pilih atau ketik nama produk',!!nama],['po-produk-qty','Qty minimal 1',qty>0]])) return;
   poItems.push({ nama, qty, harga, subtotal: qty*harga });
   renderPOItems();
   const poSearch = document.getElementById('po-produk-search');
@@ -12568,7 +12633,7 @@ function removePOItem(i) {
 }
 
 async function savePO() {
-  if(!poItems.length) { showToast('Tambahkan minimal 1 produk!','error'); return; }
+  if(!poItems.length) { fieldErr('po-produk-search','Tambah minimal 1 produk'); return; }
   const supplier = document.getElementById('po-supplier')?.value;
   const tanggal = document.getElementById('po-tgl')?.value;
   const status = document.getElementById('po-status')?.value||'Draft';
@@ -13144,8 +13209,7 @@ function renderCatalog(products) {
       <td><button class="btn btn-ghost btn-sm" onclick="openEditProduct(${p.id})">✏️</button></td>
     </tr>`;
   }).join('');
-  // Attach drag after render (event delegation — no inline handlers)
-  _attachCatalogDrag();
+  // Drag baris udah di-handle global (delegated dragstart + MutationObserver di bawah); _attachCatalogDrag udah gak ada
 }
 
 // ══════════════════════════════════════
@@ -13304,7 +13368,7 @@ function _renderEffInfo(txt){
 }
 async function saveEffective(){
   const v = document.getElementById('pl-eff').value;
-  if(!v){ showToast('Pilih tanggal dulu','error'); return; }
+  if(!v){ fieldErr('pl-eff','Pilih tanggal dulu'); return; }
   const { data, error } = await sb.rpc('set_pl_effective', { p_date: v });
   if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal set tanggal'),'error'); return; }
   _renderEffInfo(data.effective);
@@ -13319,7 +13383,7 @@ async function clearEffective(){
 }
 async function testBroadcastPL(ch){
   const num = (document.getElementById('pl-test-num').value||'').trim();
-  if(!num){ showToast('Isi nomor test dulu','error'); return; }
+  if(!num){ fieldErr('pl-test-num','Isi nomor WA tujuan tes'); return; }
   const label = ch==='bp'?'Beli Putus':'Konsi';
   showToast('📡 Kirim test '+label+' ke '+num+'...','info');
   const link = plPageUrl(ch);
@@ -13498,7 +13562,7 @@ function copyPromoLink(ch){
 }
 async function testBroadcastPromo(ch){
   const num = (document.getElementById('promo-test-num').value||'').trim();
-  if(!num){ showToast('Isi nomor test dulu','error'); return; }
+  if(!num){ fieldErr('promo-test-num','Isi nomor WA tujuan tes'); return; }
   const label = ch==='bp'?'Beli Putus':'Konsi';
   showToast('📡 Kirim test promo '+label+' ke '+num+'...','info');
   const link = promoPageUrl(ch);
@@ -13561,7 +13625,7 @@ function _bndAddProd(){
   const inp=document.getElementById('bnd-prod'); const nama=(inp.value||'').trim();
   if(!nama) return;
   const p=(promoProducts||[]).find(x=>x.nama===nama) || (promoProducts||[]).find(x=>(x.nama||'').toLowerCase()===nama.toLowerCase());
-  if(!p){ showToast('Produk gak ketemu — pilih dari daftar','error'); return; }
+  if(!p){ fieldErr('bnd-prod','Produk gak ketemu, pilih dari daftar'); return; }
   if(bundleItems.some(x=>x.product_id===p.id)){ showToast('Produk udah ada di paket'); inp.value=''; return; }
   if(!p.hpp || p.hpp<=0){ showToast('Produk ini belum ada HPP-nya','error'); return; }
   bundleItems.push({product_id:p.id,nama:p.nama,brand:p.brand,hpp:p.hpp,mk_konsi:p.mk_konsi,mk_bp:p.mk_bp,qty:1,is_bonus:false});
@@ -13601,9 +13665,7 @@ async function saveBundle(){
     const tipe=document.getElementById('bnd-tipe').value;
     const channel=document.getElementById('bnd-channel').value;
     const harga=parseInt(String(document.getElementById('bnd-harga').value||'').replace(/[^0-9]/g,''))||0;
-    if(!nama){ showToast('Isi nama paket','error'); return; }
-    if(!bundleItems.length){ showToast('Tambah minimal 1 produk','error'); return; }
-    if(harga<=0){ showToast('Isi harga paket','error'); return; }
+    if(!cekForm([['bnd-nama','Isi nama paket',!!nama],['bnd-prod','Tambah minimal 1 produk',bundleItems.length>0],['bnd-harga','Isi harga paket',harga>0]])) return;
     const items=bundleItems.map(it=>({product_id:it.product_id,qty:Math.max(parseInt(it.qty)||1,1),is_bonus:!!it.is_bonus}));
     const { data, error } = await sb.rpc('save_bundle',{ p_id:id, p_nama:nama, p_tipe:tipe, p_channel:channel, p_harga:harga, p_note:null, p_items:items });
     if(error || !data || !data.ok){ showToast('❌ '+(error?.message||data?.error||'Gagal simpan bundle'),'error'); return; }
@@ -14099,7 +14161,7 @@ function updateStokBadge(stok) {
 
 async function saveNewProduct() {
   const nama = document.getElementById('ap-nama').value.trim();
-  if(!nama) { showToast('Nama produk wajib diisi!','error'); return; }
+  if(!nama) { fieldErr('ap-nama','Isi nama produk'); return; }
   const { error } = await sb.from('products').insert([{
     brand: document.getElementById('ap-brand').value,
     nama,
@@ -14133,7 +14195,7 @@ function previewFotoProduk(input) {
 async function saveEditProduct() {
   const id = document.getElementById('ep-id').value;
   const nama = document.getElementById('ep-nama').value.trim();
-  if(!nama) { showToast('Nama produk wajib diisi!','error'); return; }
+  if(!nama) { fieldErr('ep-nama','Isi nama produk'); return; }
   // Upload foto produk kalau ada file dipilih (ke bucket publik 'produk', nama file = {id}.jpeg)
   const fotoFileEl = document.getElementById('ep-foto-file');
   const pickedFoto = fotoFileEl && fotoFileEl.files && fotoFileEl.files[0];
