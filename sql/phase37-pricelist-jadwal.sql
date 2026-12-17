@@ -1,0 +1,7 @@
+-- phase37: harga terjadwal di pricelist publik ("Mulai 22 Des: Rp X")
+-- Applied via Supabase MCP migration pricelist_jadwal_harga (17 Des 2026).
+-- get_pricelist_jadwal(p_channel) [anon OK, read-only]: per product id, the next scheduled sell price
+--   1) price_changes status 'terjadwal' with berlaku > today (price from hpp_baru)
+--   2) config pricelist_jadwal_manual JSON [{id,ch,harga,berlaku}] for changes done via markup (e.g. WGS 10 lb)
+-- Rows whose new price equals today's price are dropped; everything disappears on its berlaku date.
+-- See migration in Supabase for the full function body.
