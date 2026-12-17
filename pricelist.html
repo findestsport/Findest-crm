@@ -203,10 +203,11 @@ async function load(){
   document.getElementById('ph-r').innerHTML = 'FINDEST SPORT';
   if(nx.length){
     const bt = nx[0].berlaku_txt;
+    const d1 = new Date(nx[0].berlaku + 'T00:00:00').getDate();
     const d = new Date(nx[0].berlaku + 'T00:00:00'); d.setDate(d.getDate() - 1);
     const sampai = d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
     ann.style.display = 'block';
-    ann.innerHTML = '📢 Harga berlaku mulai <b>' + esc(bt) + '</b>. Sebelum tanggal ' + esc(bt.replace(/ \d{4}$/,'')) + ' masih mengikuti harga lama.';
+    ann.innerHTML = '📢 Harga baru berlaku <b>' + esc(bt) + '</b>. Sebelum tanggal ' + d1 + ' masih harga lama.';
     document.getElementById('pc-perihal').textContent = 'Daftar Harga — berlaku ' + bt;
   } else if(eff){
     ann.style.display = 'block';
