@@ -63,9 +63,6 @@
   .row .pn .nm{font-size:15px;font-weight:500}
   .row .pn .br{font-size:13px;color:var(--muted);margin-top:2px}
   .row .pr{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
-  .row .pr .nx{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
-  .row .pr .nx b{color:var(--sale);font-weight:600}
-  .row .pr .nx b.dn{color:#007d48}
   .empty{text-align:center;color:var(--muted);padding:48px 10px;font-size:15px}
   footer{color:var(--muted);font-size:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--hair)}
   .skel{height:52px;background:linear-gradient(90deg,#f0f0f0,#f7f7f7,#f0f0f0);background-size:200% 100%;
@@ -209,12 +206,14 @@ async function load(){
     const d = new Date(nx[0].berlaku + 'T00:00:00'); d.setDate(d.getDate() - 1);
     const sampai = d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
     ann.style.display = 'block';
-    ann.innerHTML = '📢 <b>Info harga:</b> ada penyesuaian harga untuk ' + nx.length + ' produk yang <b>berlaku mulai ' + esc(bt) +
-      '</b>. Sampai <b>' + esc(sampai) + '</b> masih pakai harga sekarang. Harga barunya tertulis “Mulai ' + esc(bt.replace(/ \d{4}$/,'').replace('Desember','Des')) + '” di bawah harga.';
-    document.getElementById('pc-perihal').textContent = 'Pemberitahuan Penyesuaian Harga — berlaku ' + bt;
+    ann.innerHTML = '📢 Harga berlaku mulai <b>' + esc(bt) + '</b>. Sampai ' + esc(sampai) + ' masih mengikuti harga lama.';
+    document.getElementById('pc-perihal').textContent = 'Daftar Harga — berlaku ' + bt;
   } else if(eff){
     ann.style.display = 'block';
-    ann.innerHTML = '📢 <b>Pemberitahuan:</b> akan ada penyesuaian harga yang berlaku mulai <b>' + esc(eff) + '</b>. Berikut daftar harga terbaru.';
+    const sudah = meta.effective && new Date(meta.effective + 'T00:00:00') <= now;
+    ann.innerHTML = sudah
+      ? '📢 Harga terbaru, berlaku mulai <b>' + esc(eff) + '</b>.'
+      : '📢 <b>Pemberitahuan:</b> akan ada penyesuaian harga yang berlaku mulai <b>' + esc(eff) + '</b>. Berikut daftar harga terbaru.';
     document.getElementById('pc-perihal').textContent = 'Pemberitahuan Penyesuaian Harga — berlaku ' + eff;
     document.getElementById('pc-body').innerHTML =
       '<p>Dengan hormat,</p>'+
@@ -228,12 +227,6 @@ async function load(){
 
   ALL = rows || [];
   render('');
-}
-
-function nextLine(r){
-  const j = NEXT[r.id]; if(!j) return '';
-  const tgl = (j.berlaku_txt || '').replace(/ \d{4}$/,'').replace('Desember','Des');
-  return '<span class="nx">Mulai ' + esc(tgl) + ': <b class="' + (j.harga_baru < r.harga_jual ? 'dn' : '') + '">' + rp(j.harga_baru) + '</b></span>';
 }
 
 function render(filter){
@@ -252,7 +245,7 @@ function render(filter){
     items.forEach(r => {
       html += '<div class="row"><div class="pn"><div class="nm">' + esc(r.nama) + '</div>' +
               (r.brand ? '<div class="br">' + esc(r.brand) + (r.satuan?(' · '+esc(r.satuan)):'') + '</div>' : '') +
-              '</div><div class="pr">' + rp(r.harga_jual) + nextLine(r) + '</div></div>';
+              '</div><div class="pr">' + rp(NEXT[r.id] ? NEXT[r.id].harga_baru : r.harga_jual) + '</div></div>';
     });
     html += '</div></div>';
   });
