@@ -206,7 +206,7 @@ async function load(){
     const d = new Date(nx[0].berlaku + 'T00:00:00'); d.setDate(d.getDate() - 1);
     const sampai = d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
     ann.style.display = 'block';
-    ann.innerHTML = '📢 Harga berlaku mulai <b>' + esc(bt) + '</b>. Sampai ' + esc(sampai) + ' masih mengikuti harga lama.';
+    ann.innerHTML = '📢 Harga berlaku mulai <b>' + esc(bt) + '</b>. Sebelum tanggal ' + esc(bt.replace(/ \d{4}$/,'')) + ' masih mengikuti harga lama.';
     document.getElementById('pc-perihal').textContent = 'Daftar Harga — berlaku ' + bt;
   } else if(eff){
     ann.style.display = 'block';
