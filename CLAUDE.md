@@ -61,6 +61,14 @@ Natural "divisions" for focused sessions: **Pricing & Margin**, **Promo & Market
 (flyer/broadcast/Canva), **Inventory** (batch/ED/catalog), **Sales & Orders**,
 **Finance** (invoicing/revenue), **HR/SDM** (gaji/absensi), **UI/UX & Design**.
 
+### Staff access (owner rule, 22 Dec 2026)
+- Non-GM accounts get **Absensi + Notice + their own division tab** only (`ROLE_ACCESS` in `index.html`).
+- **Only GM may change stock** (products, batches, konsinyasi, PO `Received`), prices and config. The Gudang role is view-only on stock.
+- Enforced in the DB by triggers (`trg_jaga_akses`, `trg_jaga_po_received`, `trg_jaga_config`) and the
+  `akun aktif saja` policy, see `sql/phase38-akses-per-divisi.sql`. They also cover SECURITY DEFINER RPCs called by staff.
+  Server jobs (no `auth.uid()`) and nested triggers pass. A **new table** needs its own guard and `akun aktif saja` policy.
+- Change `ROLE_ACCESS` and the triggers together; hiding a button is not protection.
+
 ## 5. Conventions (follow every time)
 
 - **Branching:** never commit to `main` directly. Each session is told its working
