@@ -693,6 +693,27 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
   .inv-chips{overflow-x:auto;}
 }
 
+/* ════ UI LAYER · AKSES STAF (sembunyiin tombol ubah stok/harga buat non-GM) ════
+   Cuma tampilan. Penjaga aslinya trigger DB: sql/phase38-akses-per-divisi.sql */
+body.bukan-gm [onclick^="editKonsi("],
+body.bukan-gm [onclick^="deleteKonsi("],
+body.bukan-gm [onclick^="openReturKonsi("],
+body.bukan-gm [onclick^="openAddKonsi("],
+body.bukan-gm [onclick^="openAddKonsiForOutlet("],
+body.bukan-gm [onclick^="openOrderFromKonsi("],
+body.bukan-gm [onclick^="openRekapBulanan("],
+body.bukan-gm [onclick^="kwaPotong("],
+body.bukan-gm [onclick^="kwaBatal("],
+body.bukan-gm [onclick^="openEditProduct("],
+body.bukan-gm [onclick^="updateBatchSisa("],
+body.bukan-gm [onclick^="deleteBatch("],
+body.bukan-gm [onclick^="openMo('mo-add-product')"],
+body.bukan-gm [onclick^="openMo('mo-add-batch')"],
+body.bukan-gm [onclick^="editStokRow("],
+body.bukan-gm [onclick^="deleteStokRow("],
+body.bukan-gm [onclick^="saveOutletStok("],
+body.bukan-gm [onclick^="gtab('g-pricelist'"],
+body.bukan-gm [onclick^="gtab('g-promo'"]{display:none!important}
 /* ════ UI LAYER · VALIDASI INLINE (VectorLab gate 6) ════
    Error muncul di bawah field: pas blur pertama (field wajib kosong) atau pas Simpan.
    Hilang begitu user ngetik/milih lagi. Tombol Simpan gak pernah di-disable. */
@@ -799,7 +820,6 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
         <label class="login-fl">Role / Divisi</label>
         <select class="login-fi" id="signup-role">
           <option value="staff">Staff (akses minimal — role diatur GM)</option>
-          <option value="supervisor">Supervisor (Operasional — tanpa HR/Settings)</option>
           <option value="sales">Sales</option>
           <option value="finance">Finance</option>
           <option value="gudang">Gudang</option>
@@ -2875,7 +2895,6 @@ td,.kpi-val,.mstat-v,.bar-val,.cd-kpi-val,.cd-bar-val,.fi-rp,.mono{font-variant-
           <label class="fl">Role</label>
           <select class="fi" id="inv-role">
             <option value="staff">Staff</option>
-            <option value="supervisor">Supervisor (tanpa HR/Settings)</option>
             <option value="sales">Sales</option>
             <option value="finance">Finance</option>
             <option value="gudang">Gudang</option>
@@ -3566,16 +3585,18 @@ let cache = { customers:[], outlets:[], products:[], orders:[], invoices:[], emp
 // ════════════════════════════════════════════
 // ROLE-BASED ACCESS CONTROL
 // ════════════════════════════════════════════
+// Aturan owner (22 Des 2026): staf cuma dapet Absensi + Notice + tab divisinya sendiri.
+// Stok (catalog/batch/konsinyasi/PO Received) cuma GM. Ini cuma tampilan: penjaga aslinya
+// trigger di database (sql/phase38-akses-per-divisi.sql). Ubah dua-duanya barengan.
 const ROLE_ACCESS = {
   gm:      { tabs:['dashboard','sales','finance','gudang','hr','absensi','notice','settings','invite'], write:['customers','orders','invoices','expenses','deliveries','employees','outlets','absensi','notices','batches','visit_logs','payments','leaves'] },
-  admin:   { tabs:['dashboard','sales','finance','gudang','hr','absensi','notice','settings'],           write:['customers','orders','invoices','expenses','payments','deliveries','batches','visit_logs'] },
-  supervisor:{ tabs:['dashboard','sales','finance','gudang','absensi','notice'],                         write:['customers','orders','invoices','expenses','payments','deliveries','batches','visit_logs','outlets'] },
-  sales:   { tabs:['dashboard','sales','absensi','notice'],                          write:['customers','orders','visit_logs'] },
-  finance: { tabs:['dashboard','finance','absensi','notice'],                        write:['invoices','expenses','payments'] },
-  gudang:  { tabs:['dashboard','gudang','absensi','notice'],                         write:['outlets','deliveries','batches'] },
-  hr:      { tabs:['dashboard','hr','absensi','notice'],                             write:['employees','absensi','leaves'] },
-  staff:   { tabs:['absensi','notice'],                                              write:[] }
+  sales:   { tabs:['absensi','sales','notice'],    write:['customers','orders','visit_logs'] },
+  finance: { tabs:['absensi','finance','notice'],  write:['invoices','expenses','payments'] },
+  gudang:  { tabs:['absensi','gudang','notice'],   write:['outlets','deliveries'] },
+  hr:      { tabs:['absensi','hr','notice'],       write:['employees','absensi','leaves'] },
+  staff:   { tabs:['absensi','notice'],            write:[] }
 };
+const isGMRole = () => currentProfile?.role === 'gm';
 
 // Lucide-style SVG icons untuk nav (clean, profesional)
 const NAV_ICONS = {
@@ -3785,6 +3806,15 @@ async function initApp() {
     currentProfile = profile;
   }
 
+  // Akun dinonaktifin GM = gak boleh masuk (database juga nolak lewat policy "akun aktif saja")
+  if((currentProfile.status || 'Aktif') !== 'Aktif') {
+    currentProfile = null; currentUser = null;
+    await sb.auth.signOut();
+    showMsg('Akun ini udah dinonaktifin. Hubungi GM kalau perlu akses lagi.', 'error');
+    return;
+  }
+  document.body.classList.toggle('bukan-gm', !isGMRole());
+
   // Show app, hide login
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').classList.add('show');
@@ -3834,7 +3864,7 @@ async function initApp() {
   }
 
   // Default page → tab pertama yang boleh diakses role ini (staff gak punya dashboard)
-  const _firstTab = (ROLE_ACCESS[currentProfile.role]?.tabs || ['dashboard'])[0];
+  const _firstTab = (ROLE_ACCESS[currentProfile.role] || ROLE_ACCESS.staff).tabs[0];
   nav(_firstTab, null, {noRefresh:true}); // skip auto-refresh — loadAllData() baru jalan
   // Init RP fields
   setTimeout(() => initAllRpFields(), 300);
@@ -3843,7 +3873,7 @@ async function initApp() {
 }
 
 function buildNav(role) {
-  const allowedTabs = ROLE_ACCESS[role]?.tabs || ['dashboard'];
+  const allowedTabs = (ROLE_ACCESS[role] || ROLE_ACCESS.staff).tabs;
   const navEl = document.getElementById('nav-tabs');
   navEl.innerHTML = '';
   allowedTabs.forEach((tab, i) => {
@@ -4244,12 +4274,12 @@ function showToast(msg, type='success', duration) {
 // ════════════════════════════════════════════
 async function loadAllData() {
   const role = currentProfile.role;
-  const allowed = ROLE_ACCESS[role]?.tabs || [];
+  const allowed = (ROLE_ACCESS[role] || ROLE_ACCESS.staff).tabs;
 
   // Load berdasarkan akses
   const promises = [];
 
-  if(allowed.includes('sales') || allowed.includes('dashboard')) {
+  if(['sales','finance','gudang','dashboard'].some(t => allowed.includes(t))) {
     promises.push(loadCustomers());
     promises.push(loadOrders());
   }
@@ -4265,7 +4295,7 @@ async function loadAllData() {
   if(allowed.includes('gudang')) {
     promises.push(loadDeliveries());
   }
-  if(allowed.includes('hr') || allowed.includes('dashboard')) {
+  if(['hr','sales','finance','dashboard'].some(t => allowed.includes(t))) { // sales/finance: isi pilihan Sales PIC
     promises.push(loadEmployees());
   }
 
@@ -4285,15 +4315,14 @@ async function loadAllData() {
   checkEDAlerts();
   // INTEGRASI: Alert restock, ED banner, overdue banner
   setTimeout(() => {
-    checkRestockAlerts();
-    checkEDBanner();
-    checkOverdueBanner();
+    if(allowed.includes('gudang')) { checkRestockAlerts(); checkEDBanner(); }
+    if(allowed.includes('finance')) checkOverdueBanner();
     // Auto-snapshot bulan lalu kalo belum ada
     autoSnapshotPrevMonth();
   }, 1500);
 
   // Load absensi if page accessible
-  if(ROLE_ACCESS[role]?.tabs.includes('absensi')) {
+  if(allowed.includes('absensi')) {
     initAbsensi();
     loadNotices();
   }
@@ -7531,7 +7560,8 @@ async function updateOrderStatus(id, status) {
   if(error) { showToast(error.message,'error'); return; }
 
   // INTEGRASI: Saat order Selesai → kurangi stok produk
-  if(status === 'Selesai' && order) await autoKurangiStokDariOrder(order);
+  // Staf: stok + batch dipotong trigger database (orders_batch_fifo_staf), browser staf gak boleh nulis stok.
+  if(status === 'Selesai' && order && isGMRole()) await autoKurangiStokDariOrder(order);
 
   showToast('Status diupdate: ' + status);
   await loadOrders();
@@ -12824,10 +12854,10 @@ function renderPO(pos) {
       <td style="display:flex;gap:4px">
         ${canEdit?`
           <button class="btn btn-sm btn-ghost" onclick="editPO(${p.id})" title="Edit PO">✏️</button>
-          <select style="background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:11px;padding:2px 4px" onchange="updatePOStatus(${p.id},this.value)">
+          <select style="background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:11px;padding:2px 4px" onchange="updatePOStatus(${p.id},this.value)" ${!isGMRole()&&p.status==='Received'?'disabled title="Barang udah masuk gudang, cuma GM yang bisa ubah"':''}>
             <option value="Draft" ${p.status==='Draft'?'selected':''}>Draft</option>
             <option value="Ordered" ${p.status==='Ordered'?'selected':''}>Ordered</option>
-            <option value="Received" ${p.status==='Received'?'selected':''}>Received</option>
+            <option value="Received" ${p.status==='Received'?'selected':''} ${isGMRole()?'':'disabled'}>Received</option>
             <option value="Cancelled" ${p.status==='Cancelled'?'selected':''}>Cancelled</option>
           </select>
           <button class="btn btn-sm btn-danger" onclick="deletePO(${p.id})" title="Hapus PO">🗑️</button>
